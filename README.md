@@ -1,6 +1,6 @@
 # JAT
 
-Job Application Tracker with Model Context Protocol support.
+Job Application Tracker with MCP, Azure Service Bus and Outbox.
 
 ## Tech Stack
 
@@ -9,6 +9,7 @@ Job Application Tracker with Model Context Protocol support.
 - Entity Framework Core
 - Microsoft SQL Server
 - Model Context Protocol SDK
+- Azure Service Bus
 - Docker
 
 ## Features
@@ -20,6 +21,7 @@ Job Application Tracker with Model Context Protocol support.
 - MCP tools for AI assistants
 - Swagger UI API documentation
 - Health checks for monitoring
+- Emails on status changes
 
 ## Quick Start
 
