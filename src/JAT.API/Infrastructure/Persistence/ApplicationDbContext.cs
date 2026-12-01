@@ -1,5 +1,5 @@
 ﻿using JAT.API.Domain.Entities;
-using JAT.API.Infrastructure.Messaging.Outbox;
+using JAT.API.Infrastructure.Messaging.Outbox.Tables;
 using Microsoft.EntityFrameworkCore;
 
 namespace JAT.API.Infrastructure.Persistence

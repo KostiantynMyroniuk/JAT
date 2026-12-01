@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
 
-namespace Notifications.Worker.Infrastructure.Email
+namespace Notifications.Worker.Infrastructure.Email.Smtp
 {
     public class SmtpOptions
     {

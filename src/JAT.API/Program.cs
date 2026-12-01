@@ -3,6 +3,8 @@ using FluentValidation;
 using JAT.API.ExceptionHandling;
 using JAT.API.Extensions;
 using JAT.API.Infrastructure.Messaging;
+using JAT.API.Infrastructure.Messaging.Outbox;
+using JAT.API.Infrastructure.Messaging.ServiceBus;
 using JAT.API.Infrastructure.Persistence;
 using JAT.API.Mcp;
 using Microsoft.EntityFrameworkCore;
@@ -18,20 +20,16 @@ builder.Services
     .AddExceptionHandler<GlobalExceptionHandler>()
     .AddProblemDetails()
     .AddPersistence(builder.Configuration)
+    .AddMessaging(b => {
+        b.AddOutbox<ApplicationDbContext>();
+        b.UseServiceBus();
+    })
     .AddCustomHealthChecks()
     .AddVersioning()
     .AddEndpoints(typeof(Program).Assembly)
     .AddHandlers(typeof(Program).Assembly)
     .AddValidatorsFromAssemblyContaining<Program>()
     .AddMcpServices();
-
-builder.Services.AddServiceBus(o =>
-{
-    o.AddOutbox<ApplicationDbContext>(o =>
-    {
-        o.PollingInterval = TimeSpan.FromSeconds(5);
-    });
-});
 
 var app = builder.Build();
 

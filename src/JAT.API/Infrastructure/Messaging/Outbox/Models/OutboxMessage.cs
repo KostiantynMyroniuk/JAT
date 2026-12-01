@@ -1,4 +1,4 @@
-﻿namespace JAT.API.Infrastructure.Messaging.Outbox
+﻿namespace JAT.API.Infrastructure.Messaging.Outbox.Models
 {
     public class OutboxMessage
     {

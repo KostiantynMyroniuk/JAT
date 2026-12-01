@@ -2,6 +2,8 @@
 {
     public sealed class OutboxOptions
     {
+        public static readonly string Section = "Messaging:Outbox";
+
         public int BatchSize { get; set; } = 50;
         public int MaxAttempts { get; set; } = 10;
         public TimeSpan PollingInterval { get; set; } = TimeSpan.FromSeconds(2);

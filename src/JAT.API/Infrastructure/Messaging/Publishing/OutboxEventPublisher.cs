@@ -1,5 +1,5 @@
 ﻿using JAT.API.Common.Abstractions;
-using JAT.API.Infrastructure.Messaging.Outbox;
+using JAT.API.Infrastructure.Messaging.Outbox.Models;
 using JAT.API.Infrastructure.Persistence;
 using System.Text.Json;
 

@@ -1,5 +1,6 @@
 ﻿using JAT.API.Common.Abstractions;
 using JAT.API.Infrastructure.Messaging.Abstractions;
+using JAT.API.Infrastructure.Messaging.Outbox.Models;
 using JAT.API.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;

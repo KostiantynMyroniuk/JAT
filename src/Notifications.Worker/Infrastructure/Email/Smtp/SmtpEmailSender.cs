@@ -4,11 +4,11 @@ using MimeKit;
 using Notifications.Worker.Common.Email;
 using SmtpClient = MailKit.Net.Smtp.SmtpClient;
 
-namespace Notifications.Worker.Infrastructure.Email.Senders
+namespace Notifications.Worker.Infrastructure.Email.Smtp
 {
-    public class EmailSender(
+    public class SmtpEmailSender(
         IOptions<SmtpOptions> options,
-        ILogger<EmailSender> logger) : IEmailSender
+        ILogger<SmtpEmailSender> logger) : IEmailSender
     {
         public async Task SendAsync(EmailMessage message, CancellationToken ct = default)
         {

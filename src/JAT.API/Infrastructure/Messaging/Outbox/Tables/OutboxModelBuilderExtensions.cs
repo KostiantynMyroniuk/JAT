@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 
-namespace JAT.API.Infrastructure.Messaging.Outbox
+namespace JAT.API.Infrastructure.Messaging.Outbox.Tables
 {
     public static class OutboxModelBuilderExtensions
     {

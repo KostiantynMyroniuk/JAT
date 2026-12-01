@@ -1,5 +1,5 @@
 ﻿using Notifications.Worker.Common.Email;
-using Notifications.Worker.Infrastructure.Email.Senders;
+using Notifications.Worker.Infrastructure.Email.Smtp;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -12,7 +12,7 @@ namespace Notifications.Worker.Infrastructure.Email
         {
             services.Configure<SmtpOptions>(configuration.GetSection("Email"));
 
-            services.AddSingleton<IEmailSender, EmailSender>();
+            services.AddSingleton<IEmailSender, SmtpEmailSender>();
 
             return services;
         }

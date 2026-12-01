@@ -1,7 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using JAT.API.Infrastructure.Messaging.Outbox.Models;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace JAT.API.Infrastructure.Messaging.Outbox
+namespace JAT.API.Infrastructure.Messaging.Outbox.Tables
 {
     public class OutboxMessageConfiguration : IEntityTypeConfiguration<OutboxMessage>
     {

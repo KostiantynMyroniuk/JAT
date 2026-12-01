@@ -27,7 +27,7 @@ services:
         condition: service_healthy
     environment:
       ConnectionStrings__JatDb: "Server=mssql,1433;Database=JatDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
-      ConnectionStrings__ServiceBus: ${AZURE_SERVICE_BUS_STRING}
+      Azure__ServiceBus__Namespace: ${AZURE_SERVICE_BUS_NAMESPACE}
       Database__MigrateOnStart: "true"
     ports:
       - "8080:8080"
