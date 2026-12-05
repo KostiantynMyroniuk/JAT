@@ -18,9 +18,6 @@ namespace JAT.IntegrationTests.Features.JobApplications.Commands
         [Fact]
         public async Task UpdateApplication_WithValidData_ReturnsNoContent()
         {
-            var scope = factory.Services.CreateScope();
-            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-
             var application = new JobApplication()
             {
                 Title = "ExampleTitle",
@@ -32,8 +29,12 @@ namespace JAT.IntegrationTests.Features.JobApplications.Commands
                 SalaryMax = 7000
             };
 
-            context.JobApplications.Add(application);
-            await context.SaveChangesAsync();
+            await using (var arrangeScope = Factory.Services.CreateAsyncScope())
+            {
+                var context = arrangeScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                context.JobApplications.Add(application);
+                await context.SaveChangesAsync();
+            }
 
             var request = new UpdateApplicationRequest(
                 Title: "ExampleTitleUpdated",
@@ -47,9 +48,12 @@ namespace JAT.IntegrationTests.Features.JobApplications.Commands
             var result = await HttpClient.PutAsJsonAsync($"/api/v1/applications/{application.Id}", request);
             Assert.Equal(HttpStatusCode.NoContent, result.StatusCode);
 
-            var updatedApplication = await context.JobApplications
+            using var scope = factory.Services.CreateScope();
+            var assertContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+            var updatedApplication = await assertContext.JobApplications
                 .AsNoTracking()
-                .FirstOrDefaultAsync(a => a.Id == application.Id);
+                .FirstAsync(a => a.Id == application.Id);
 
             Assert.Equal(request.Title, updatedApplication.Title);
             Assert.Equal(request.Notes, updatedApplication.Notes);

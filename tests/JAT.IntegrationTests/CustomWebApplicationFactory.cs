@@ -1,5 +1,6 @@
 using JAT.API.Common.Abstractions;
 using JAT.API.Infrastructure.Persistence;
+using JAT.IntegrationTests.Fakes;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -16,18 +17,22 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyn
         .WithPassword("Strong_P@ssword!")
         .Build();
 
-    public InMemoryFileStorage FileStorage { get; } = new();
-
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:JatDb", _dbContainer.GetConnectionString());
         builder.UseSetting("Azure:BlobStorage:ConnectionString", "UseDevelopmentStorage=true");
         builder.UseSetting("Azure:BlobStorage:ContainerName", "resumes");
+        builder.UseSetting("Azure:ServiceBus:ConnectionString", "Endpoint=sb://localhost/;SharedAccessKeyName=test;SharedAccessKey=dGVzdA==");
 
         builder.ConfigureTestServices(services =>
         {
+            services.RemoveAll<IEventPublisher>();
+            services.AddSingleton<FakeEventPublisher>();
+            services.AddSingleton<IEventPublisher>(sp => sp.GetRequiredService<FakeEventPublisher>());
+
             services.RemoveAll<IFileStorage>();
-            services.AddSingleton<IFileStorage>(FileStorage);
+            services.AddSingleton<FakeFileStorage>();
+            services.AddSingleton<IFileStorage>(sp => sp.GetRequiredService<FakeFileStorage>());
         });
     }
 

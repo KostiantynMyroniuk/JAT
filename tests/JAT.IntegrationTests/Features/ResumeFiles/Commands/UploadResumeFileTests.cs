@@ -8,7 +8,7 @@ using JAT.API.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace JAT.IntegrationTests.Features.ResumeFiles;
+namespace JAT.IntegrationTests.Features.ResumeFiles.Commands;
 
 public class UploadResumeFileTests(
     CustomWebApplicationFactory factory) : IntegrationTestsBase(factory)
@@ -21,7 +21,7 @@ public class UploadResumeFileTests(
 
         using var content = CreateMultipartFile("my-resume.pdf", "application/pdf", pdfBytes);
 
-        var response = await HttpClient.PutAsync(
+        var response = await HttpClient.PostAsync(
             $"/api/v1/applications/{application.Id}/resume",
             content);
 
@@ -48,7 +48,7 @@ public class UploadResumeFileTests(
         var pdfBytes = Encoding.ASCII.GetBytes("%PDF-1.7\nSample");
         using var content = CreateMultipartFile("resume.pdf", "application/pdf", pdfBytes);
 
-        var response = await HttpClient.PutAsync(
+        var response = await HttpClient.PostAsync(
             $"/api/v1/applications/{Guid.NewGuid()}/resume",
             content);
 
@@ -62,7 +62,7 @@ public class UploadResumeFileTests(
         var fakeBytes = Encoding.ASCII.GetBytes("MZ-not-a-pdf");
         using var content = CreateMultipartFile("resume.pdf", "application/pdf", fakeBytes);
 
-        var response = await HttpClient.PutAsync(
+        var response = await HttpClient.PostAsync(
             $"/api/v1/applications/{application.Id}/resume",
             content);
 

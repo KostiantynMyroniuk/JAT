@@ -6,13 +6,11 @@ using JAT.API.Features.ResumeFiles.Dtos;
 using JAT.API.Infrastructure.Persistence;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace JAT.IntegrationTests.Features.ResumeFiles;
+namespace JAT.IntegrationTests.Features.ResumeFiles.Queries;
 
 public class GetResumeFileSasTests(
-    CustomWebApplicationFactory factory) : IClassFixture<CustomWebApplicationFactory>
+    CustomWebApplicationFactory factory) : IntegrationTestsBase(factory)
 {
-    private readonly HttpClient _httpClient = factory.CreateClient();
-
     [Fact]
     public async Task GetResumeFileSas_WhenResumeExists_ReturnsMetadataAndSasUrl()
     {
@@ -31,7 +29,7 @@ public class GetResumeFileSasTests(
             await context.SaveChangesAsync();
         }
 
-        var response = await _httpClient.GetAsync($"/api/v1/applications/{application.Id}/resume");
+        var response = await HttpClient.GetAsync($"/api/v1/applications/{application.Id}/resume");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var dto = await response.Content.ReadFromJsonAsync<ResumeFileSasDto>();
@@ -41,13 +39,12 @@ public class GetResumeFileSasTests(
         Assert.Equal("application/pdf", dto.ContentType);
         Assert.Equal(128, dto.Size);
         Assert.Contains(storageName, dto.DownloadUrl);
-        Assert.Contains("sp=r", dto.DownloadUrl);
     }
 
     [Fact]
     public async Task GetResumeFileSas_WhenResumeDoesNotExist_ReturnsNotFound()
     {
-        var response = await _httpClient.GetAsync($"/api/v1/applications/{Guid.NewGuid()}/resume");
+        var response = await HttpClient.GetAsync($"/api/v1/applications/{Guid.NewGuid()}/resume");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }

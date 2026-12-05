@@ -1,18 +1,24 @@
-using System.Net;
-using System.Net.Http.Json;
 using JAT.API.Common.Models;
 using JAT.API.Domain.Entities;
 using JAT.API.Domain.Enums;
 using JAT.API.Features.Interviews.Dtos;
 using JAT.API.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit;
+using Microsoft.Extensions.Options;
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
 
 namespace JAT.IntegrationTests.Features.Interviews.Queries;
 
 public class GetInterviewTests(
     CustomWebApplicationFactory factory) : IntegrationTestsBase(factory)
 {
+
+    private JsonSerializerOptions jsonOptions = factory.Services
+        .GetRequiredService<IOptions<JsonOptions>>().Value.SerializerOptions;
+
     [Fact]
     public async Task GetInterview_WhenExists_ReturnsOkWithData()
     {
@@ -40,7 +46,7 @@ public class GetInterviewTests(
         var response = await HttpClient.GetAsync($"/api/v1/interviews/{interview.Id}");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        var dto = await response.Content.ReadFromJsonAsync<InterviewDto>();
+        var dto = await response.Content.ReadFromJsonAsync<InterviewDto>(jsonOptions);
         Assert.NotNull(dto);
         Assert.Equal(interview.Id, dto.Id);
         Assert.Equal(application.Id, dto.JobApplicationId);
@@ -81,7 +87,7 @@ public class GetInterviewTests(
         var response = await HttpClient.GetAsync("/api/v1/interviews?pageNumber=1&pageSize=10");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        var result = await response.Content.ReadFromJsonAsync<PaginatedList<InterviewDto>>();
+        var result = await response.Content.ReadFromJsonAsync<PaginatedList<InterviewDto>>(jsonOptions);
         Assert.NotNull(result);
         Assert.NotEmpty(result.Items);
     }
@@ -114,7 +120,7 @@ public class GetInterviewTests(
         var response = await HttpClient.GetAsync($"/api/v1/interviews?jobApplicationId={app1.Id}&pageNumber=1&pageSize=10");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        var result = await response.Content.ReadFromJsonAsync<PaginatedList<InterviewDto>>();
+        var result = await response.Content.ReadFromJsonAsync<PaginatedList<InterviewDto>>(jsonOptions);
         Assert.NotNull(result);
         Assert.All(result.Items, i => Assert.Equal(app1.Id, i.JobApplicationId));
     }

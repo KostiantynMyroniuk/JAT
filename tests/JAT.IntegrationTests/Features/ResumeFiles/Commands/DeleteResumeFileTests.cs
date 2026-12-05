@@ -6,7 +6,7 @@ using JAT.API.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace JAT.IntegrationTests.Features.ResumeFiles;
+namespace JAT.IntegrationTests.Features.ResumeFiles.Commands;
 
 public class DeleteResumeFileTests(
     CustomWebApplicationFactory factory) : IntegrationTestsBase(factory)
