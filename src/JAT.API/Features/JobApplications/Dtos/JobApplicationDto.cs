@@ -11,5 +11,6 @@ namespace JAT.API.Features.JobApplications.Dtos
         DateTimeOffset? AppliedAt,
         decimal? SalaryMin,
         decimal? SalaryMax,
-        IReadOnlyList<JobApplicationTagDto> Tags);
+        IReadOnlyList<JobApplicationTagDto> Tags,
+        JobApplicationResumeDto? ResumeFile);
 }

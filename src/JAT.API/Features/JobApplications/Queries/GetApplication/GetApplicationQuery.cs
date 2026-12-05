@@ -30,7 +30,13 @@ public sealed class GetApplicationHandler(ApplicationDbContext context)
                 a.Tags
                     .OrderBy(t => t.Name)
                     .Select(t => new JobApplicationTagDto(t.Id, t.Name))
-                    .ToList()))
+                    .ToList(),
+                a.ResumeFile == null 
+                    ? null
+                    : new JobApplicationResumeDto(
+                        a.ResumeFile.Id,
+                        a.ResumeFile.OriginalName,
+                        a.ResumeFile.Size)))
             .FirstOrDefaultAsync(ct);
 
         if (response is null)

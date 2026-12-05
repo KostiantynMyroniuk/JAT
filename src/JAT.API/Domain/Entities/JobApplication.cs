@@ -5,7 +5,7 @@ namespace JAT.API.Domain.Entities
     public class JobApplication
     {
         public Guid Id { get; private set; }
-        public Contact? Contact { get; set; } = default!;
+        public Contact? Contact { get; private set; }
         public ResumeFile? ResumeFile { get; private set; }
 
         public string Title { get; set; } = default!;
