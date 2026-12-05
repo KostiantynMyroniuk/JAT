@@ -13,10 +13,8 @@ using System.Text;
 namespace JAT.IntegrationTests.Features.JobApplications.Commands
 {
     public class UpdateApplicationTests(
-        CustomWebApplicationFactory factory) : IClassFixture<CustomWebApplicationFactory>
+        CustomWebApplicationFactory factory) : IntegrationTestsBase(factory)
     {
-        private readonly HttpClient _httpClient = factory.CreateClient();
-
         [Fact]
         public async Task UpdateApplication_WithValidData_ReturnsNoContent()
         {
@@ -46,7 +44,7 @@ namespace JAT.IntegrationTests.Features.JobApplications.Commands
                 SalaryMin: 400,
                 SalaryMax: 900);
 
-            var result = await _httpClient.PutAsJsonAsync($"/api/v1/applications/{application.Id}", request);
+            var result = await HttpClient.PutAsJsonAsync($"/api/v1/applications/{application.Id}", request);
             Assert.Equal(HttpStatusCode.NoContent, result.StatusCode);
 
             var updatedApplication = await context.JobApplications

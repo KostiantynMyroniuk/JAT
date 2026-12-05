@@ -11,10 +11,8 @@ using Xunit;
 namespace JAT.IntegrationTests.Features.JobApplications.Commands;
 
 public class SetApplicationTagsTests(
-    CustomWebApplicationFactory factory) : IClassFixture<CustomWebApplicationFactory>
+    CustomWebApplicationFactory factory) : IntegrationTestsBase(factory)
 {
-    private readonly HttpClient _httpClient = factory.CreateClient();
-
     [Fact]
     public async Task SetApplicationTags_WithValidData_ReturnsNoContent()
     {
@@ -46,7 +44,7 @@ public class SetApplicationTagsTests(
 
         var request = new SetApplicationTagsRequest([keptTag.Id, newTag.Id]);
 
-        var result = await _httpClient.PutAsJsonAsync(
+        var result = await HttpClient.PutAsJsonAsync(
             $"/api/v1/applications/{application.Id}/tags",
             request);
 
@@ -70,7 +68,7 @@ public class SetApplicationTagsTests(
     {
         var request = new SetApplicationTagsRequest([Guid.NewGuid()]);
 
-        var response = await _httpClient.PutAsJsonAsync(
+        var response = await HttpClient.PutAsJsonAsync(
             $"/api/v1/applications/{Guid.NewGuid()}/tags",
             request);
 

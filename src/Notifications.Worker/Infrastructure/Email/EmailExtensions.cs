@@ -8,9 +8,11 @@ namespace Notifications.Worker.Infrastructure.Email
 {
     public static class EmailExtensions
     {
-        public static IServiceCollection AddEmailConfigurations(this IServiceCollection services, IConfiguration configuration)
+        public static IServiceCollection AddEmailConfigurations(this IServiceCollection services)
         {
-            services.Configure<SmtpOptions>(configuration.GetSection("Email"));
+            services.AddOptions<SmtpOptions>()
+                .BindConfiguration(SmtpOptions.Section)
+                .ValidateOnStart();
 
             services.AddSingleton<IEmailSender, SmtpEmailSender>();
 

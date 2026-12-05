@@ -11,24 +11,23 @@ using Xunit;
 namespace JAT.IntegrationTests.Features.Interviews.Commands;
 
 public class CreateInterviewTests(
-    CustomWebApplicationFactory factory) : IClassFixture<CustomWebApplicationFactory>
+    CustomWebApplicationFactory factory) : IntegrationTestsBase(factory)
 {
-    private readonly HttpClient _httpClient = factory.CreateClient();
-
     [Fact]
     public async Task CreateInterview_WithValidData_ReturnsCreated()
     {
-        using var scope = factory.Services.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-
         var application = new JobApplication
         {
             Title = "Backend Engineer",
             Status = JobApplicationStatus.Applied
         };
 
-        context.JobApplications.Add(application);
-        await context.SaveChangesAsync();
+        await using (var arrangeScope = Factory.Services.CreateAsyncScope())
+        {
+            var context = arrangeScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            context.JobApplications.Add(application);
+            await context.SaveChangesAsync();
+        }
 
         var request = new CreateInterviewRequest(
             JobApplicationId: application.Id,
@@ -37,7 +36,7 @@ public class CreateInterviewTests(
             Location: "Google Meet",
             Notes: "System design round");
 
-        var response = await _httpClient.PostAsJsonAsync("/api/v1/interviews", request);
+        var response = await HttpClient.PostAsJsonAsync("/api/v1/interviews", request);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
         var location = response.Headers.Location;
@@ -45,14 +44,16 @@ public class CreateInterviewTests(
 
         var id = Guid.Parse(location.Segments.Last());
 
-        var createdInterview = await context.Interviews
+        await using var assertScope = Factory.Services.CreateAsyncScope();
+        var assertContext = assertScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var created = await assertContext.Interviews
             .AsNoTracking()
             .FirstOrDefaultAsync(i => i.Id == id);
 
-        Assert.NotNull(createdInterview);
-        Assert.Equal(application.Id, createdInterview.JobApplicationId);
-        Assert.Equal(InterviewType.Technical, createdInterview.InterviewType);
-        Assert.Equal("Google Meet", createdInterview.Location);
+        Assert.NotNull(created);
+        Assert.Equal(application.Id, created.JobApplicationId);
+        Assert.Equal(InterviewType.Technical, created.InterviewType);
+        Assert.Equal("Google Meet", created.Location);
     }
 
     [Fact]
@@ -65,7 +66,7 @@ public class CreateInterviewTests(
             Location: "Phone call",
             Notes: "Initial screening");
 
-        var response = await _httpClient.PostAsJsonAsync("/api/v1/interviews", request);
+        var response = await HttpClient.PostAsJsonAsync("/api/v1/interviews", request);
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
@@ -79,7 +80,7 @@ public class CreateInterviewTests(
             Location: new string('a', 201),
             Notes: new string('b', 501));
 
-        var response = await _httpClient.PostAsJsonAsync("/api/v1/interviews", request);
+        var response = await HttpClient.PostAsJsonAsync("/api/v1/interviews", request);
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 }

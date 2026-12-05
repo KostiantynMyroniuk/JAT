@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Notifications.Worker.Infrastructure.Messaging.ServiceBus
+namespace Notifications.Worker.Infrastructure.Messaging.ServiceBus.Dispatcher
 {
     public sealed record EventRoute(string Subject, Func<IServiceProvider, BinaryData, CancellationToken, Task> Invoke);
 

@@ -11,10 +11,8 @@ using System.Text;
 namespace JAT.IntegrationTests.Features.JobApplications.Commands
 {
     public class DeleteApplicationTests(
-        CustomWebApplicationFactory factory) : IClassFixture<CustomWebApplicationFactory>
+        CustomWebApplicationFactory factory) : IntegrationTestsBase(factory)
     {
-        private readonly HttpClient _httpClient = factory.CreateClient();
-
         [Fact]
         public async Task DeleteApplication_WithValidData_ReturnsNoContent()
         {
@@ -35,7 +33,7 @@ namespace JAT.IntegrationTests.Features.JobApplications.Commands
             context.JobApplications.Add(application);
             await context.SaveChangesAsync();
 
-            var result = await _httpClient.DeleteAsync($"/api/v1/applications/{application.Id}");
+            var result = await HttpClient.DeleteAsync($"/api/v1/applications/{application.Id}");
             Assert.Equal(HttpStatusCode.NoContent, result.StatusCode);
 
             var deletedApplication = await context.JobApplications

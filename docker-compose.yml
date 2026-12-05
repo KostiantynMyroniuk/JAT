@@ -27,8 +27,12 @@ services:
         condition: service_healthy
     environment:
       ConnectionStrings__JatDb: "Server=mssql,1433;Database=JatDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
-      Azure__ServiceBus__Namespace: ${AZURE_SERVICE_BUS_NAMESPACE}
       Database__MigrateOnStart: "true"
+      Azure__ServiceBus__Namespace: ${AZURE_SERVICE_BUS_NAMESPACE}
+      Azure__BlobStorage__Endpoint: ${AZURE_BLOB_STORAGE_ENDPOINT}
+      Azure__BlobStorage__ContainerName: ${AZURE_BLOB_STORAGE_CONTAINER_NAME}
+      Azure__BlobStorage__ConnectionString: ${AZURE_BLOB_STORAGE_CONNECTION_STRING}
+      Azure__ServiceBus__ConnectionString: ${AZURE_SERVICE_BUS_CONNECTION_STRING}
     ports:
       - "8080:8080"
 
@@ -40,7 +44,8 @@ services:
       jat.api:
         condition: service_started
     environment:
-      ConnectionStrings__ServiceBus: ${AZURE_SERVICE_BUS_STRING}
+      Azure__ServiceBus__Namespace: ${AZURE_SERVICE_BUS_NAMESPACE}
+      Azure__ServiceBus__ConnectionString: ${AZURE_SERVICE_BUS_CONNECTION_STRING}
       Email__Host: ${SMTP_HOST}
       Email__Port: ${SMTP_PORT}
       Email__FromEmail: ${FROM_EMAIL}

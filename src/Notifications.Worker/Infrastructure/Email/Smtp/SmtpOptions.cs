@@ -7,6 +7,8 @@ namespace Notifications.Worker.Infrastructure.Email.Smtp
 {
     public class SmtpOptions
     {
+        public const string Section = "Email";
+
         public required string Host { get; init; }
         public required int Port { get; init; } = 587;
 

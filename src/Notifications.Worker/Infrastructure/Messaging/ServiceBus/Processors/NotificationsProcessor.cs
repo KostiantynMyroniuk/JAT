@@ -1,4 +1,5 @@
 ﻿using Azure.Messaging.ServiceBus;
+using Notifications.Worker.Infrastructure.Messaging.ServiceBus.Dispatcher;
 using System;
 using System.Collections.Generic;
 using System.Text;

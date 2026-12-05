@@ -9,10 +9,8 @@ using Xunit;
 namespace JAT.IntegrationTests.Features.Interviews.Commands;
 
 public class DeleteInterviewTests(
-    CustomWebApplicationFactory factory) : IClassFixture<CustomWebApplicationFactory>
+    CustomWebApplicationFactory factory) : IntegrationTestsBase(factory)
 {
-    private readonly HttpClient _httpClient = factory.CreateClient();
-
     [Fact]
     public async Task DeleteInterview_WhenExists_ReturnsNoContent()
     {
@@ -36,7 +34,7 @@ public class DeleteInterviewTests(
         context.Interviews.Add(interview);
         await context.SaveChangesAsync();
 
-        var response = await _httpClient.DeleteAsync($"/api/v1/interviews/{interview.Id}");
+        var response = await HttpClient.DeleteAsync($"/api/v1/interviews/{interview.Id}");
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
 
         var deleted = await context.Interviews
@@ -49,7 +47,7 @@ public class DeleteInterviewTests(
     [Fact]
     public async Task DeleteInterview_WhenDoesNotExist_ReturnsNotFound()
     {
-        var response = await _httpClient.DeleteAsync($"/api/v1/interviews/{Guid.NewGuid()}");
+        var response = await HttpClient.DeleteAsync($"/api/v1/interviews/{Guid.NewGuid()}");
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 }

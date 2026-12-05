@@ -2,10 +2,12 @@ using System.Text.Json.Serialization;
 using FluentValidation;
 using JAT.API.ExceptionHandling;
 using JAT.API.Extensions;
+using JAT.API.Features.ResumeFiles;
 using JAT.API.Infrastructure.Messaging;
 using JAT.API.Infrastructure.Messaging.Outbox;
 using JAT.API.Infrastructure.Messaging.ServiceBus;
 using JAT.API.Infrastructure.Persistence;
+using JAT.API.Infrastructure.Storage;
 using JAT.API.Mcp;
 using Microsoft.EntityFrameworkCore;
 
@@ -20,6 +22,8 @@ builder.Services
     .AddExceptionHandler<GlobalExceptionHandler>()
     .AddProblemDetails()
     .AddPersistence(builder.Configuration)
+    .AddBlobStorage()
+    .AddResumeFileConfigs()
     .AddMessaging(b => {
         b.AddOutbox<ApplicationDbContext>();
         b.UseServiceBus();

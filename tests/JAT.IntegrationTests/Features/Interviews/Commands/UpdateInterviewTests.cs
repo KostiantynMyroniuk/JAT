@@ -11,10 +11,8 @@ using Xunit;
 namespace JAT.IntegrationTests.Features.Interviews.Commands;
 
 public class UpdateInterviewTests(
-    CustomWebApplicationFactory factory) : IClassFixture<CustomWebApplicationFactory>
+    CustomWebApplicationFactory factory) : IntegrationTestsBase(factory)
 {
-    private readonly HttpClient _httpClient = factory.CreateClient();
-
     [Fact]
     public async Task UpdateInterview_WithValidData_ReturnsNoContent()
     {
@@ -46,7 +44,7 @@ public class UpdateInterviewTests(
             Location: "On-site office",
             Notes: "Executive round");
 
-        var response = await _httpClient.PutAsJsonAsync($"/api/v1/interviews/{interview.Id}", request);
+        var response = await HttpClient.PutAsJsonAsync($"/api/v1/interviews/{interview.Id}", request);
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
 
         var updated = await context.Interviews
@@ -68,7 +66,7 @@ public class UpdateInterviewTests(
             Location: "Zoom",
             Notes: null);
 
-        var response = await _httpClient.PutAsJsonAsync($"/api/v1/interviews/{Guid.NewGuid()}", request);
+        var response = await HttpClient.PutAsJsonAsync($"/api/v1/interviews/{Guid.NewGuid()}", request);
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 }

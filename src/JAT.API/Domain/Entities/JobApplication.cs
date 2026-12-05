@@ -6,6 +6,7 @@ namespace JAT.API.Domain.Entities
     {
         public Guid Id { get; private set; }
         public Contact? Contact { get; set; } = default!;
+        public ResumeFile? ResumeFile { get; private set; }
 
         public string Title { get; set; } = default!;
         public string? Notes { get; set; }
@@ -52,6 +53,23 @@ namespace JAT.API.Domain.Entities
             AppliedAt = appliedAt;
             SalaryMin = salaryMin;
             SalaryMax = salaryMax;
+        }
+
+        public ResumeFile AddResumeFile(
+            string originalName,
+            string storageName,
+            string contentType,
+            long size)
+        {
+
+            ResumeFile = ResumeFile.Create(
+                Id,
+                originalName,
+                storageName,
+                contentType,
+                size);
+
+            return ResumeFile;
         }
     }
 }

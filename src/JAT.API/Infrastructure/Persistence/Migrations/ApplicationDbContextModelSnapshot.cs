@@ -129,6 +129,44 @@ namespace JAT.API.Infrastructure.Persistence.Migrations
                     b.ToTable("JobApplications", "jat");
                 });
 
+            modelBuilder.Entity("JAT.API.Domain.Entities.ResumeFile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid>("JobApplicationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("OriginalName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<long>("Size")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("StorageName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JobApplicationId")
+                        .IsUnique();
+
+                    b.HasIndex("StorageName")
+                        .IsUnique();
+
+                    b.ToTable("ResumeFiles", "jat");
+                });
+
             modelBuilder.Entity("JAT.API.Domain.Entities.Tag", b =>
                 {
                     b.Property<Guid>("Id")
@@ -148,7 +186,7 @@ namespace JAT.API.Infrastructure.Persistence.Migrations
                     b.ToTable("Tags", "jat");
                 });
 
-            modelBuilder.Entity("JAT.API.Infrastructure.Messaging.Outbox.OutboxMessage", b =>
+            modelBuilder.Entity("JAT.API.Infrastructure.Messaging.Outbox.Models.OutboxMessage", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -220,6 +258,17 @@ namespace JAT.API.Infrastructure.Persistence.Migrations
                     b.Navigation("JobApplication");
                 });
 
+            modelBuilder.Entity("JAT.API.Domain.Entities.ResumeFile", b =>
+                {
+                    b.HasOne("JAT.API.Domain.Entities.JobApplication", "JobApplication")
+                        .WithOne("ResumeFile")
+                        .HasForeignKey("JAT.API.Domain.Entities.ResumeFile", "JobApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("JobApplication");
+                });
+
             modelBuilder.Entity("JobApplicationTag", b =>
                 {
                     b.HasOne("JAT.API.Domain.Entities.JobApplication", null)
@@ -240,6 +289,8 @@ namespace JAT.API.Infrastructure.Persistence.Migrations
                     b.Navigation("Contact");
 
                     b.Navigation("Interviews");
+
+                    b.Navigation("ResumeFile");
                 });
 #pragma warning restore 612, 618
         }

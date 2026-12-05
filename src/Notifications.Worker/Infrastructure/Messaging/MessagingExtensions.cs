@@ -1,9 +1,11 @@
 ﻿using Azure.Identity;
 using Azure.Messaging.ServiceBus;
 using JAT.Shared.Events;
+using Microsoft.Extensions.Options;
 using Notifications.Worker.Common.Messaging;
 using Notifications.Worker.Features.Interviews;
 using Notifications.Worker.Infrastructure.Messaging.ServiceBus;
+using Notifications.Worker.Infrastructure.Messaging.ServiceBus.Dispatcher;
 using Notifications.Worker.Infrastructure.Messaging.ServiceBus.Processors;
 using System;
 using System.Collections.Generic;
@@ -30,23 +32,21 @@ namespace Notifications.Worker.Infrastructure.Messaging
         }
 
         public static IServiceCollection AddServiceBusConfigurations(
-            this IServiceCollection services,
-            IConfiguration configuration)
+            this IServiceCollection services)
         {
-            var connectionString = configuration.GetConnectionString("ServiceBus")
-                ?? throw new InvalidOperationException("Connection string 'ServiceBus' is not configured");
-
-            var busNamespace = configuration["Azure:BusNamespace"] ?? "example"; 
+            services.AddOptions<ServiceBusOptions>()
+                .BindConfiguration(ServiceBusOptions.Section)
+                .ValidateOnStart();
 
             services.AddSingleton<ServiceBusClient>(sp =>
             {
-                var env = sp.GetRequiredService<IHostEnvironment>();
+                var opt = sp.GetRequiredService<IOptions<ServiceBusOptions>>();
 
-                if (env.IsDevelopment())
-                    return new ServiceBusClient(connectionString);
+                if (!string.IsNullOrWhiteSpace(opt.Value.ConnectionString))
+                    return new ServiceBusClient(opt.Value.ConnectionString);
 
                 return new ServiceBusClient(
-                    busNamespace,
+                    opt.Value.Namespace,
                     new DefaultAzureCredential());
             });
 

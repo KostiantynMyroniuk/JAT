@@ -10,10 +10,8 @@ using Xunit;
 namespace JAT.IntegrationTests.Features.JobApplications.Commands;
 
 public class CreateApplicationTests(
-    CustomWebApplicationFactory factory) : IClassFixture<CustomWebApplicationFactory>
+    CustomWebApplicationFactory factory) : IntegrationTestsBase(factory)
 {
-    private readonly HttpClient _httpClient = factory.CreateClient();
-
     [Fact]
     public async Task CreateApplication_WithValidData_ReturnsCreated()
     {
@@ -26,7 +24,7 @@ public class CreateApplicationTests(
             SalaryMin: 5000,
             SalaryMax: 7000);
 
-        var response = await _httpClient.PostAsJsonAsync("/api/v1/applications", request);
+        var response = await HttpClient.PostAsJsonAsync("/api/v1/applications", request);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
         var location = response.Headers.Location;
@@ -64,7 +62,7 @@ public class CreateApplicationTests(
             SalaryMin: salaryMin,
             SalaryMax: salaryMax);
 
-        var response = await _httpClient.PostAsJsonAsync("/api/v1/applications", request);
+        var response = await HttpClient.PostAsJsonAsync("/api/v1/applications", request);
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 }

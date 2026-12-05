@@ -19,10 +19,14 @@ namespace JAT.API.Infrastructure.Messaging.ServiceBus
 
             services.AddSingleton<ServiceBusClient>(sp =>
             {
-                var options = sp.GetRequiredService<IOptions<ServiceBusOptions>>();
-                var creds = new DefaultAzureCredential();
+                var opt = sp.GetRequiredService<IOptions<ServiceBusOptions>>();
 
-                return new ServiceBusClient(options.Value.Namespace, creds);
+                if (!string.IsNullOrWhiteSpace(opt.Value.ConnectionString))
+                    return new ServiceBusClient(opt.Value.ConnectionString);
+
+                return new ServiceBusClient(
+                    opt.Value.Namespace,
+                    new DefaultAzureCredential());
             });
 
             return builder;

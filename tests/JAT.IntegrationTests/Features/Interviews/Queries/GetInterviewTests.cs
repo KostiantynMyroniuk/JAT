@@ -11,10 +11,8 @@ using Xunit;
 namespace JAT.IntegrationTests.Features.Interviews.Queries;
 
 public class GetInterviewTests(
-    CustomWebApplicationFactory factory) : IClassFixture<CustomWebApplicationFactory>
+    CustomWebApplicationFactory factory) : IntegrationTestsBase(factory)
 {
-    private readonly HttpClient _httpClient = factory.CreateClient();
-
     [Fact]
     public async Task GetInterview_WhenExists_ReturnsOkWithData()
     {
@@ -39,7 +37,7 @@ public class GetInterviewTests(
         context.Interviews.Add(interview);
         await context.SaveChangesAsync();
 
-        var response = await _httpClient.GetAsync($"/api/v1/interviews/{interview.Id}");
+        var response = await HttpClient.GetAsync($"/api/v1/interviews/{interview.Id}");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
         var dto = await response.Content.ReadFromJsonAsync<InterviewDto>();
@@ -53,7 +51,7 @@ public class GetInterviewTests(
     [Fact]
     public async Task GetInterview_WhenDoesNotExist_ReturnsNotFound()
     {
-        var response = await _httpClient.GetAsync($"/api/v1/interviews/{Guid.NewGuid()}");
+        var response = await HttpClient.GetAsync($"/api/v1/interviews/{Guid.NewGuid()}");
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
@@ -80,7 +78,7 @@ public class GetInterviewTests(
         context.Interviews.Add(interview);
         await context.SaveChangesAsync();
 
-        var response = await _httpClient.GetAsync("/api/v1/interviews?pageNumber=1&pageSize=10");
+        var response = await HttpClient.GetAsync("/api/v1/interviews?pageNumber=1&pageSize=10");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
         var result = await response.Content.ReadFromJsonAsync<PaginatedList<InterviewDto>>();
@@ -113,7 +111,7 @@ public class GetInterviewTests(
         context.Interviews.AddRange(interview1, interview2);
         await context.SaveChangesAsync();
 
-        var response = await _httpClient.GetAsync($"/api/v1/interviews?jobApplicationId={app1.Id}&pageNumber=1&pageSize=10");
+        var response = await HttpClient.GetAsync($"/api/v1/interviews?jobApplicationId={app1.Id}&pageNumber=1&pageSize=10");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
         var result = await response.Content.ReadFromJsonAsync<PaginatedList<InterviewDto>>();
