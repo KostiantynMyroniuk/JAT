@@ -33,16 +33,16 @@ public sealed class GetApplicationsPaginatedValidator : AbstractValidator<GetApp
 public sealed class GetApplicationsPaginatedHandler(
     ApplicationDbContext context,
     IValidator<GetApplicationsPaginatedQuery> validator)
-    : IHandler<GetApplicationsPaginatedQuery, Result<PaginatedList<JobApplicationDto>>>
+    : IHandler<GetApplicationsPaginatedQuery, Result<PaginatedList<JobApplicationListDto>>>
 {
-    public async Task<Result<PaginatedList<JobApplicationDto>>> HandleAsync(
+    public async Task<Result<PaginatedList<JobApplicationListDto>>> HandleAsync(
         GetApplicationsPaginatedQuery query,
         CancellationToken ct = default)
     {
         var validationResult = await validator.ValidateAsync(query, ct);
         if (!validationResult.IsValid)
         {
-            return Result.Failure<PaginatedList<JobApplicationDto>>(validationResult.ToValidationError());
+            return Result.Failure<PaginatedList<JobApplicationListDto>>(validationResult.ToValidationError());
         }
 
         var dbQuery = context.JobApplications.AsNoTracking();
@@ -59,7 +59,7 @@ public sealed class GetApplicationsPaginatedHandler(
             .ThenBy(i => i.Id)
             .Skip((query.PageNumber - 1) * query.PageSize)
             .Take(query.PageSize)
-            .Select(a => new JobApplicationDto(
+            .Select(a => new JobApplicationListDto(
                 a.Id,
                 a.Title,
                 a.Notes,
@@ -75,6 +75,6 @@ public sealed class GetApplicationsPaginatedHandler(
             .ToListAsync(ct);
 
         return Result.Success(
-            new PaginatedList<JobApplicationDto>(items, query.PageNumber, query.PageSize, totalCount));
+            new PaginatedList<JobApplicationListDto>(items, query.PageNumber, query.PageSize, totalCount));
     }
 }

@@ -36,7 +36,7 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyn
         });
     }
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         await _dbContainer.StartAsync();
 
@@ -45,7 +45,7 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyn
         await context.Database.MigrateAsync();
     }
 
-    public async Task ResetAsync()
+    public async ValueTask ResetAsync()
     {
         using var scope = Services.CreateAsyncScope();
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -55,9 +55,12 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyn
         await context.ResumeFiles.ExecuteDeleteAsync();
         await context.Interviews.ExecuteDeleteAsync();
         await context.Tags.ExecuteDeleteAsync();
+
+        Services.GetRequiredService<FakeEventPublisher>().Clear();
+        Services.GetRequiredService<FakeFileStorage>().Clear();
     }
 
-    public new async Task DisposeAsync()
+    public override async ValueTask DisposeAsync()
     {
         await _dbContainer.DisposeAsync();
         await base.DisposeAsync();

@@ -14,7 +14,7 @@ namespace JAT.API.Domain.Entities
 
         public static Tag Create(string name)
         {
-            var normalized = name.Trim().ToLowerInvariant();
+            var normalized = name.Trim();
 
             return new Tag { Name = normalized };
         }

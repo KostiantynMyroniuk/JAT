@@ -8,19 +8,19 @@ namespace JAT.IntegrationTests
     public class IntegrationConnection : ICollectionFixture<CustomWebApplicationFactory>;
 
     [Collection("Integration")]
-    public class IntegrationTestsBase(CustomWebApplicationFactory factory) : IAsyncLifetime
+    public abstract class IntegrationTestsBase(CustomWebApplicationFactory factory) : IAsyncLifetime
     {
         protected CustomWebApplicationFactory Factory => factory;
         protected HttpClient HttpClient => factory.CreateClient();
 
-        public async Task InitializeAsync()
+        public async ValueTask InitializeAsync()
         {
             await Factory.ResetAsync();
         }
 
-        public Task DisposeAsync()
+        public ValueTask DisposeAsync()
         {
-            return Task.CompletedTask;
+            return ValueTask.CompletedTask;
         }
     }
 }

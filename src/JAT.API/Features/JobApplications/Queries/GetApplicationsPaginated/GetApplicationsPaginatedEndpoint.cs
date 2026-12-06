@@ -20,12 +20,12 @@ public sealed class GetApplicationsPaginatedEndpoint : IEndpoint
             .WithSummary("Get applications records by pages")
             .WithDescription("Gets applications records with its tags by pages")
             .WithTags("JobApplications")
-            .Produces<PaginatedList<JobApplicationDto>>(StatusCodes.Status200OK);
+            .Produces<PaginatedList<JobApplicationListDto>>(StatusCodes.Status200OK);
     }
 
     public static async Task<IResult> HandleAsync(
         [AsParameters] GetApplicationsPaginatedRequest request,
-        IHandler<GetApplicationsPaginatedQuery, Result<PaginatedList<JobApplicationDto>>> handler,
+        IHandler<GetApplicationsPaginatedQuery, Result<PaginatedList<JobApplicationListDto>>> handler,
         CancellationToken ct)
     {
         var query = new GetApplicationsPaginatedQuery(request.Status, request.PageNumber, request.PageSize);
