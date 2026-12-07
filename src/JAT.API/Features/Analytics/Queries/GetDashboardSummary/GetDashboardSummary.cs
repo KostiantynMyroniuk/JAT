@@ -30,7 +30,7 @@ namespace JAT.API.Features.Analytics.Queries.GetDashboardSummary
         decimal? Average);
 
     public sealed record UpcomingInterviewDto(
-        Guid Id,
+        Guid ApplicationId,
         string Title,
         InterviewType InterviewType,
         DateTimeOffset ScheduledAt,

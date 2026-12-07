@@ -31,12 +31,14 @@ namespace Notifications.Worker.Infrastructure.Messaging.ServiceBus.Processors
 
             try { await Task.Delay(Timeout.Infinite, stoppingToken); }
             catch(OperationCanceledException) { }
+
+            await _processor.StopProcessingAsync();
         }
 
         private async Task OnMessageAsync(ProcessMessageEventArgs args)
         {
             var msg = args.Message;
-            var scope = serviceScopeFactory.CreateAsyncScope();
+            await using var scope = serviceScopeFactory.CreateAsyncScope();
 
             var handled = await handlerDispatcher.DispatchAsync(
                 msg.Subject,

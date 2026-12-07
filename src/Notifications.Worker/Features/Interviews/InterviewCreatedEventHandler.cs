@@ -15,7 +15,7 @@ namespace Notifications.Worker.Features.Interviews
             var message = new EmailMessage(
                 evt.To,
                 "Interview created",
-                $"<h1> Interview for {evt.ApplicationTitle} created",
+                $"<h1> Interview for {evt.ApplicationTitle} created </h1>",
                 null);
 
             await emailSender.SendAsync(message, ct);
