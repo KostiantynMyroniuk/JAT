@@ -1,8 +1,11 @@
+using System.Security.Claims;
 using System.Text.Json.Serialization;
 using FluentValidation;
 using JAT.API.ExceptionHandling;
 using JAT.API.Extensions;
+using JAT.API.Features.Auth;
 using JAT.API.Features.ResumeFiles;
+using JAT.API.Infrastructure.Auth;
 using JAT.API.Infrastructure.Messaging;
 using JAT.API.Infrastructure.Messaging.Outbox;
 using JAT.API.Infrastructure.Messaging.ServiceBus;
@@ -21,6 +24,7 @@ builder.Services.ConfigureHttpJsonOptions(o =>
 builder.Services
     .AddExceptionHandler<GlobalExceptionHandler>()
     .AddProblemDetails()
+    .AddAuth(builder.Configuration)
     .AddPersistence(builder.Configuration)
     .AddBlobStorage()
     .AddResumeFileConfigs()
@@ -46,11 +50,16 @@ if (app.Configuration.GetValue<bool>("Database:MigrateOnStart"))
     await context.Database.MigrateAsync();
 }
 
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.MapCustomHealthChecks();
+
+app.UseOpenApiDocumentation();
 
 app.MapVersionedApi();
 
-app.UseOpenApiDocumentation();
+app.MapAuthApi();
 
 app.UseMcpServer();
 

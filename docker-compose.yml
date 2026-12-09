@@ -26,6 +26,7 @@ services:
       mssql:
         condition: service_healthy
     environment:
+      AzureAd__ClientSecret: ${AZURE_AD_CLIENT_SECRET}
       ConnectionStrings__JatDb: "Server=mssql,1433;Database=JatDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
       Database__MigrateOnStart: "true"
       Azure__ServiceBus__Namespace: ${AZURE_SERVICE_BUS_NAMESPACE}
