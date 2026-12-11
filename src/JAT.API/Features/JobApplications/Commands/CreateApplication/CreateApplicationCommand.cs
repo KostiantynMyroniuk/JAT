@@ -52,7 +52,8 @@ public sealed class CreateApplicationValidator : AbstractValidator<CreateApplica
 
 public sealed class CreateApplicationHandler(
     ApplicationDbContext context,
-    IValidator<CreateApplicationCommand> validator)
+    IValidator<CreateApplicationCommand> validator,
+    ICurrentUserService userService)
     : IHandler<CreateApplicationCommand, Result<Guid>>
 {
     public async Task<Result<Guid>> HandleAsync(
@@ -67,6 +68,7 @@ public sealed class CreateApplicationHandler(
 
         var application = new JobApplication
         {
+            UserId = userService.UserId,
             Title = command.Title,
             Notes = command.Notes,
             Status = command.Status,

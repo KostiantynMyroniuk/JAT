@@ -122,9 +122,14 @@ namespace JAT.API.Infrastructure.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Status");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("JobApplications", "jat");
                 });
@@ -132,7 +137,6 @@ namespace JAT.API.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("JAT.API.Domain.Entities.ResumeFile", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ContentType")
@@ -156,6 +160,9 @@ namespace JAT.API.Infrastructure.Persistence.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id");
 
                     b.HasIndex("JobApplicationId")
@@ -163,6 +170,8 @@ namespace JAT.API.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("StorageName")
                         .IsUnique();
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("ResumeFiles", "jat");
                 });
@@ -178,9 +187,14 @@ namespace JAT.API.Infrastructure.Persistence.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("Name")
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("UserId", "Name")
                         .IsUnique();
 
                     b.ToTable("Tags", "jat");

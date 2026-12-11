@@ -10,6 +10,11 @@ namespace JAT.API.Infrastructure.Persistence.Configurations
         {
             builder.Property(f => f.Id).ValueGeneratedNever();
 
+            builder.Property(f => f.UserId)
+                .IsRequired();
+
+            builder.HasIndex(f => f.UserId);
+
             builder.Property(f => f.OriginalName)
                 .IsRequired()
                 .HasMaxLength(255);

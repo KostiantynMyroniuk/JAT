@@ -14,13 +14,16 @@ public class GetResumeFileSasTests(
     [Fact]
     public async Task GetResumeFileSas_WhenResumeExists_ReturnsMetadataAndSasUrl()
     {
+        var userId = Guid.NewGuid();
+
         var application = new JobApplication
         {
+            UserId = userId,
             Title = "Backend Engineer",
             Status = JobApplicationStatus.Applied
         };
         var storageName = ResumeFile.GetStorageName("resume.pdf");
-        var resume = application.AddResumeFile("resume.pdf", storageName, "application/pdf", 128);
+        var resume = application.AddResumeFile(userId, "resume.pdf", storageName, "application/pdf", 128);
 
         await using (var scope = factory.Services.CreateAsyncScope())
         {

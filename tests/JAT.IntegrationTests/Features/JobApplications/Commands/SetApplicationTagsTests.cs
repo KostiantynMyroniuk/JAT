@@ -16,13 +16,16 @@ public class SetApplicationTagsTests(
     [Fact]
     public async Task SetApplicationTags_WithValidData_ReturnsNoContent()
     {
+        var userId = Guid.NewGuid();
+
         var suffix = Guid.NewGuid().ToString("N")[..8];
-        var oldTag = Tag.Create($"Old-{suffix}");
-        var keptTag = Tag.Create($"Kept-{suffix}");
-        var newTag = Tag.Create($"New-{suffix}");
+        var oldTag = Tag.Create(userId, $"Old-{suffix}");
+        var keptTag = Tag.Create(userId, $"Kept-{suffix}");
+        var newTag = Tag.Create(userId, $"New-{suffix}");
 
         var application = new JobApplication()
         {
+            UserId = userId,
             Title = "ExampleTitle",
             Notes = "ExampleNotes",
             Status = JobApplicationStatus.Applied,
@@ -39,14 +42,15 @@ public class SetApplicationTagsTests(
             var arrangeContext = arrangeScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             arrangeContext.Tags.AddRange(oldTag, keptTag, newTag);
             arrangeContext.JobApplications.Add(application);
-            await arrangeContext.SaveChangesAsync();
+            await arrangeContext.SaveChangesAsync(TestContext.Current.CancellationToken);
         }
 
         var request = new SetApplicationTagsRequest([keptTag.Id, newTag.Id]);
 
         var result = await HttpClient.PutAsJsonAsync(
             $"/api/v1/applications/{application.Id}/tags",
-            request);
+            request,
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.NoContent, result.StatusCode);
 
@@ -56,7 +60,7 @@ public class SetApplicationTagsTests(
         var applicationWithTags = await context.JobApplications
             .AsNoTracking()
             .Include(a => a.Tags)
-            .SingleAsync(a => a.Id == application.Id);
+            .SingleAsync(a => a.Id == application.Id, TestContext.Current.CancellationToken);
 
         Assert.Equal(
             new[] { keptTag.Id, newTag.Id }.OrderBy(x => x),
@@ -70,7 +74,8 @@ public class SetApplicationTagsTests(
 
         var response = await HttpClient.PutAsJsonAsync(
             $"/api/v1/applications/{Guid.NewGuid()}/tags",
-            request);
+            request,
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }

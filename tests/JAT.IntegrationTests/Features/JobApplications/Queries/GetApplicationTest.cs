@@ -23,15 +23,19 @@ namespace JAT.IntegrationTests.Features.JobApplications.Queries
         [Fact]
         public async Task GetApplication_WhenExists_ReturnsValidDto()
         {
+            var userId = Guid.NewGuid();
+
             var application = new JobApplication
             {
+                UserId = userId,
                 Title = "Test",
                 Notes = "TestNotes",
                 Status = JobApplicationStatus.Applied
             };
 
-            application.SetTags([Tag.Create("Tag1"), Tag.Create("Tag2")]);
+            application.SetTags([Tag.Create(userId, "Tag1"), Tag.Create(userId, "Tag2")]);
             application.AddResumeFile(
+                userId,
                 "testFile.pdf",
                 "storageName",
                 "application/pdf",
@@ -41,13 +45,13 @@ namespace JAT.IntegrationTests.Features.JobApplications.Queries
             {
                 var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
                 context.JobApplications.Add(application);
-                await context.SaveChangesAsync();
+                await context.SaveChangesAsync(TestContext.Current.CancellationToken);
             }
 
-            var result = await HttpClient.GetAsync($"api/v1/applications/{application.Id}");
+            var result = await HttpClient.GetAsync($"api/v1/applications/{application.Id}", TestContext.Current.CancellationToken);
             Assert.Equal(HttpStatusCode.OK, result.StatusCode);
 
-            var dto = await result.Content.ReadFromJsonAsync<JobApplicationDto>(JsonOptions);
+            var dto = await result.Content.ReadFromJsonAsync<JobApplicationDto>(JsonOptions, TestContext.Current.CancellationToken);
 
             Assert.NotNull(dto);
             Assert.Equal(application.Title, dto.Title);
@@ -70,20 +74,20 @@ namespace JAT.IntegrationTests.Features.JobApplications.Queries
             {
                 var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
                 context.JobApplications.Add(application);
-                await context.SaveChangesAsync();
+                await context.SaveChangesAsync(TestContext.Current.CancellationToken);
             }
 
-            var response = await HttpClient.GetAsync($"api/v1/applications/{application.Id}");
+            var response = await HttpClient.GetAsync($"api/v1/applications/{application.Id}", TestContext.Current.CancellationToken);
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-            var dto = await response.Content.ReadFromJsonAsync<JobApplicationDto>(JsonOptions);
+            var dto = await response.Content.ReadFromJsonAsync<JobApplicationDto>(JsonOptions, TestContext.Current.CancellationToken);
             Assert.Null(dto!.ResumeFile);
         }
 
         [Fact]
         public async Task GetApplication_WhenNotFound_Returns404()
         {
-            var response = await HttpClient.GetAsync($"api/v1/applications/{Guid.NewGuid()}");
+            var response = await HttpClient.GetAsync($"api/v1/applications/{Guid.NewGuid()}", TestContext.Current.CancellationToken);
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         }
     }

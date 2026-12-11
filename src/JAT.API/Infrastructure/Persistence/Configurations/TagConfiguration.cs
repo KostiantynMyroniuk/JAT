@@ -8,7 +8,12 @@ namespace JAT.API.Infrastructure.Persistence.Configurations
     {
         public void Configure(EntityTypeBuilder<Tag> builder)
         {
-            builder.HasIndex(a => a.Name).IsUnique();
+            builder.Property(t => t.UserId)
+                .IsRequired();
+
+            builder.HasIndex(t => t.UserId);
+
+            builder.HasIndex(a => new { a.UserId, a.Name }).IsUnique();
 
             builder.Property(t => t.Name)
                 .HasMaxLength(50);

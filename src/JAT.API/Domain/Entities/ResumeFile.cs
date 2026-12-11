@@ -7,6 +7,7 @@ namespace JAT.API.Domain.Entities
         private ResumeFile() { }
 
         public Guid Id { get; private set; }
+        public Guid UserId { get; private set; }
         public Guid JobApplicationId { get; private set; }
         public JobApplication JobApplication { get; private set; } = default!;
 
@@ -17,13 +18,7 @@ namespace JAT.API.Domain.Entities
 
         internal static ResumeFile Create(
             Guid jobApplicationId,
-            string originalName,
-            string contentType,
-            long size) =>
-            Create(jobApplicationId, originalName, GetStorageName(originalName), contentType, size);
-
-        internal static ResumeFile Create(
-            Guid jobApplicationId,
+            Guid userId,
             string originalName,
             string storageName,
             string contentType,

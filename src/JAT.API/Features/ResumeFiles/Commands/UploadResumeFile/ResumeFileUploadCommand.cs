@@ -52,6 +52,7 @@ public sealed class ResumeFileUploadCommandHandler(
     ApplicationDbContext context,
     IValidator<ResumeFileUploadCommand> validator,
     IFileStorage fileStorage,
+    ICurrentUserService userService,
     ILogger<ResumeFileUploadCommandHandler> logger) : IHandler<ResumeFileUploadCommand, Result<Guid>>
 {
     public async Task<Result<Guid>> HandleAsync(
@@ -93,6 +94,7 @@ public sealed class ResumeFileUploadCommandHandler(
         await fileStorage.UploadFileAsync(storageFileName, request.Content, normalizedContentType, ct);
 
         var resumeFile = application.AddResumeFile(
+            userService.UserId,
             request.OriginalName,
             storageFileName,
             normalizedContentType,

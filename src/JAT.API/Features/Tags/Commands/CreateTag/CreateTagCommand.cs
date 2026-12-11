@@ -23,7 +23,8 @@ public sealed class CreateTagValidator : AbstractValidator<CreateTagCommand>
 
 public sealed class CreateTagHandler(
     ApplicationDbContext context,
-    IValidator<CreateTagCommand> validator)
+    IValidator<CreateTagCommand> validator,
+    ICurrentUserService userService)
     : IHandler<CreateTagCommand, Result<Guid>>
 {
     public async Task<Result<Guid>> HandleAsync(
@@ -36,7 +37,9 @@ public sealed class CreateTagHandler(
             return Result.Failure<Guid>(validationResult.ToValidationError());
         }
 
-        var tag = Tag.Create(command.Name);
+        var tag = Tag.Create(
+            userService.UserId,
+            command.Name);
 
         context.Tags.Add(tag);
 

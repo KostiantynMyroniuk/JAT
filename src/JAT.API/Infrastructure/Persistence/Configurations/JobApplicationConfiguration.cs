@@ -20,6 +20,11 @@ namespace JAT.API.Infrastructure.Persistence.Configurations
                 .HasForeignKey<Contact>(c => c.JobApplicationId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            builder.Property(a => a.UserId)
+                .IsRequired();
+
+            builder.HasIndex(a => a.UserId);
+
             builder
                 .HasMany(a => a.Tags)
                 .WithMany();

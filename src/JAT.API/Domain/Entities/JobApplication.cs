@@ -5,6 +5,7 @@ namespace JAT.API.Domain.Entities
     public class JobApplication
     {
         public Guid Id { get; private set; }
+        public Guid UserId { get; set; }
         public Contact? Contact { get; private set; }
         public ResumeFile? ResumeFile { get; private set; }
 
@@ -56,6 +57,7 @@ namespace JAT.API.Domain.Entities
         }
 
         public ResumeFile AddResumeFile(
+            Guid userId,
             string originalName,
             string storageName,
             string contentType,
@@ -64,6 +66,7 @@ namespace JAT.API.Domain.Entities
 
             ResumeFile = ResumeFile.Create(
                 Id,
+                userId,
                 originalName,
                 storageName,
                 contentType,
