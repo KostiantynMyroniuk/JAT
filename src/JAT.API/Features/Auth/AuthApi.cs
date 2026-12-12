@@ -23,7 +23,8 @@ namespace JAT.API.Features.Auth
 
             group.MapPost("logout", Logout)
                 .WithName("Logout")
-                .WithSummary("User logout");
+                .WithSummary("User logout")
+                .RequireAuthorization();
         }
 
         public static IResult Login() => 
@@ -35,7 +36,7 @@ namespace JAT.API.Features.Auth
         public static IResult Me(ClaimsPrincipal user) =>
             Results.Ok(new CurrentUserDto(
                 user.Identity?.Name,
-                user.FindFirstValue("preferred_username")));
+                user.FindFirstValue("email") ?? user.FindFirstValue(ClaimTypes.Email)));
             
         public static IResult Logout() =>
             Results.SignOut(

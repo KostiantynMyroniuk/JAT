@@ -22,12 +22,12 @@ namespace JAT.API.Extensions
             app.MapHealthChecks("health/live", new HealthCheckOptions
             {
                 Predicate = _ => false
-            });
+            }).AllowAnonymous();
 
             app.MapHealthChecks("health/ready", new HealthCheckOptions
             {
                 Predicate = r => r.Tags.Contains("ready")
-            });
+            }).AllowAnonymous();
 
             return app;
         }

@@ -2,6 +2,7 @@
 using JAT.API.Infrastructure.Auth.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Identity.Web;
 
 namespace JAT.API.Infrastructure.Auth
@@ -30,6 +31,8 @@ namespace JAT.API.Infrastructure.Auth
 
             services.Configure<OpenIdConnectOptions>(OpenIdConnectDefaults.AuthenticationScheme, o =>
             {
+                o.Scope.Add("email");
+
                 var original = o.Events.OnRedirectToIdentityProvider;
                 o.Events.OnRedirectToIdentityProvider = async ctx =>
                 {
@@ -43,7 +46,12 @@ namespace JAT.API.Infrastructure.Auth
                 };
             });
 
-            services.AddAuthorization();
+            services.AddAuthorization(o =>
+            {
+                o.FallbackPolicy = new AuthorizationPolicyBuilder()
+                    .RequireAuthenticatedUser()
+                    .Build();
+            });
 
             services.AddHttpContextAccessor();
 

@@ -1,6 +1,8 @@
 using JAT.API.Common.Abstractions;
 using JAT.API.Infrastructure.Persistence;
+using JAT.IntegrationTests.Auth;
 using JAT.IntegrationTests.Fakes;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -24,8 +26,21 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyn
         builder.UseSetting("Azure:BlobStorage:ContainerName", "resumes");
         builder.UseSetting("Azure:ServiceBus:ConnectionString", "Endpoint=sb://localhost/;SharedAccessKeyName=test;SharedAccessKey=dGVzdA==");
 
+        builder.UseSetting("AzureAd:Instance", "https://login.microsoftonline.com/");
+        builder.UseSetting("AzureAd:TenantId", "00000000-0000-0000-0000-000000000000");
+        builder.UseSetting("AzureAd:ClientId", "00000000-0000-0000-0000-000000000001");
+        builder.UseSetting("AzureAd:Audience", "api://00000000-0000-0000-0000-000000000001");
+
         builder.ConfigureTestServices(services =>
         {
+            services.AddAuthentication(o =>
+            {
+                o.DefaultScheme = TestAuthHandler.Scheme;
+                o.DefaultAuthenticateScheme = TestAuthHandler.Scheme;
+                o.DefaultChallengeScheme = TestAuthHandler.Scheme;
+            })
+            .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.Scheme, _ => { });
+
             services.RemoveAll<IEventPublisher>();
             services.AddSingleton<FakeEventPublisher>();
             services.AddSingleton<IEventPublisher>(sp => sp.GetRequiredService<FakeEventPublisher>());
