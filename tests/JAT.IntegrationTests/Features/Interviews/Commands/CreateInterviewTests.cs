@@ -13,6 +13,8 @@ namespace JAT.IntegrationTests.Features.Interviews.Commands;
 public class CreateInterviewTests(
     CustomWebApplicationFactory factory) : IntegrationTestsBase(factory)
 {
+    private readonly CancellationToken ct = TestContext.Current.CancellationToken;
+
     [Fact]
     public async Task CreateInterview_WithValidData_ReturnsCreated()
     {
@@ -26,7 +28,7 @@ public class CreateInterviewTests(
         {
             var context = arrangeScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             context.JobApplications.Add(application);
-            await context.SaveChangesAsync();
+            await context.SaveChangesAsync(ct);
         }
 
         var request = new CreateInterviewRequest(
@@ -36,7 +38,7 @@ public class CreateInterviewTests(
             Location: "Google Meet",
             Notes: "System design round");
 
-        var response = await HttpClient.PostAsJsonAsync("/api/v1/interviews", request);
+        var response = await HttpClient.PostAsJsonAsync("/api/v1/interviews", request, ct);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
         var location = response.Headers.Location;
@@ -48,7 +50,7 @@ public class CreateInterviewTests(
         var assertContext = assertScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var created = await assertContext.Interviews
             .AsNoTracking()
-            .FirstOrDefaultAsync(i => i.Id == id);
+            .FirstOrDefaultAsync(i => i.Id == id, ct);
 
         Assert.NotNull(created);
         Assert.Equal(application.Id, created.JobApplicationId);
@@ -66,7 +68,7 @@ public class CreateInterviewTests(
             Location: "Phone call",
             Notes: "Initial screening");
 
-        var response = await HttpClient.PostAsJsonAsync("/api/v1/interviews", request);
+        var response = await HttpClient.PostAsJsonAsync("/api/v1/interviews", request, ct);
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
@@ -80,7 +82,7 @@ public class CreateInterviewTests(
             Location: new string('a', 201),
             Notes: new string('b', 501));
 
-        var response = await HttpClient.PostAsJsonAsync("/api/v1/interviews", request);
+        var response = await HttpClient.PostAsJsonAsync("/api/v1/interviews", request, ct);
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 }

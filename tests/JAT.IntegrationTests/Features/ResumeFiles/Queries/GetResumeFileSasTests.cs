@@ -11,6 +11,8 @@ namespace JAT.IntegrationTests.Features.ResumeFiles.Queries;
 public class GetResumeFileSasTests(
     CustomWebApplicationFactory factory) : IntegrationTestsBase(factory)
 {
+    private readonly CancellationToken ct = TestContext.Current.CancellationToken;
+
     [Fact]
     public async Task GetResumeFileSas_WhenResumeExists_ReturnsMetadataAndSasUrl()
     {
@@ -29,13 +31,13 @@ public class GetResumeFileSasTests(
         {
             var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             context.JobApplications.Add(application);
-            await context.SaveChangesAsync();
+            await context.SaveChangesAsync(ct);
         }
 
-        var response = await HttpClient.GetAsync($"/api/v1/applications/{application.Id}/resume");
+        var response = await HttpClient.GetAsync($"/api/v1/applications/{application.Id}/resume", ct);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var dto = await response.Content.ReadFromJsonAsync<ResumeFileSasDto>();
+        var dto = await response.Content.ReadFromJsonAsync<ResumeFileSasDto>(ct);
         Assert.NotNull(dto);
         Assert.Equal(resume.Id, dto.Id);
         Assert.Equal("resume.pdf", dto.OriginalName);
@@ -47,7 +49,7 @@ public class GetResumeFileSasTests(
     [Fact]
     public async Task GetResumeFileSas_WhenResumeDoesNotExist_ReturnsNotFound()
     {
-        var response = await HttpClient.GetAsync($"/api/v1/applications/{Guid.NewGuid()}/resume");
+        var response = await HttpClient.GetAsync($"/api/v1/applications/{Guid.NewGuid()}/resume", ct);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }

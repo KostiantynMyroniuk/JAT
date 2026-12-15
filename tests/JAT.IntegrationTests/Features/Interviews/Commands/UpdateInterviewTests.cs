@@ -13,6 +13,8 @@ namespace JAT.IntegrationTests.Features.Interviews.Commands;
 public class UpdateInterviewTests(
     CustomWebApplicationFactory factory) : IntegrationTestsBase(factory)
 {
+    private readonly CancellationToken ct = TestContext.Current.CancellationToken;
+
     [Fact]
     public async Task UpdateInterview_WithValidData_ReturnsNoContent()
     {
@@ -35,7 +37,7 @@ public class UpdateInterviewTests(
             Notes = "Introductory call"
         };
         context.Interviews.Add(interview);
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(ct);
 
         var updatedScheduledAt = DateTimeOffset.UtcNow.AddDays(4);
         var request = new UpdateInterviewRequest(
@@ -44,12 +46,12 @@ public class UpdateInterviewTests(
             Location: "On-site office",
             Notes: "Executive round");
 
-        var response = await HttpClient.PutAsJsonAsync($"/api/v1/interviews/{interview.Id}", request);
+        var response = await HttpClient.PutAsJsonAsync($"/api/v1/interviews/{interview.Id}", request, ct);
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
 
         var updated = await context.Interviews
             .AsNoTracking()
-            .FirstOrDefaultAsync(i => i.Id == interview.Id);
+            .FirstOrDefaultAsync(i => i.Id == interview.Id, ct);
 
         Assert.NotNull(updated);
         Assert.Equal(InterviewType.Final, updated.InterviewType);
@@ -66,7 +68,7 @@ public class UpdateInterviewTests(
             Location: "Zoom",
             Notes: null);
 
-        var response = await HttpClient.PutAsJsonAsync($"/api/v1/interviews/{Guid.NewGuid()}", request);
+        var response = await HttpClient.PutAsJsonAsync($"/api/v1/interviews/{Guid.NewGuid()}", request, ct);
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 }

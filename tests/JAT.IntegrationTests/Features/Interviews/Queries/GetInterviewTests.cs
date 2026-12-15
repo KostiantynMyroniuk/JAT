@@ -15,6 +15,7 @@ namespace JAT.IntegrationTests.Features.Interviews.Queries;
 public class GetInterviewTests(
     CustomWebApplicationFactory factory) : IntegrationTestsBase(factory)
 {
+    private readonly CancellationToken ct = TestContext.Current.CancellationToken;
 
     private JsonSerializerOptions jsonOptions = factory.Services
         .GetRequiredService<IOptions<JsonOptions>>().Value.SerializerOptions;
@@ -41,12 +42,12 @@ public class GetInterviewTests(
             Notes = "Live coding"
         };
         context.Interviews.Add(interview);
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(ct);
 
-        var response = await HttpClient.GetAsync($"/api/v1/interviews/{interview.Id}");
+        var response = await HttpClient.GetAsync($"/api/v1/interviews/{interview.Id}", ct);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        var dto = await response.Content.ReadFromJsonAsync<InterviewDto>(jsonOptions);
+        var dto = await response.Content.ReadFromJsonAsync<InterviewDto>(jsonOptions, ct);
         Assert.NotNull(dto);
         Assert.Equal(interview.Id, dto.Id);
         Assert.Equal(application.Id, dto.JobApplicationId);
@@ -57,7 +58,7 @@ public class GetInterviewTests(
     [Fact]
     public async Task GetInterview_WhenDoesNotExist_ReturnsNotFound()
     {
-        var response = await HttpClient.GetAsync($"/api/v1/interviews/{Guid.NewGuid()}");
+        var response = await HttpClient.GetAsync($"/api/v1/interviews/{Guid.NewGuid()}", ct);
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
@@ -82,12 +83,12 @@ public class GetInterviewTests(
             Location = "Zoom"
         };
         context.Interviews.Add(interview);
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(ct);
 
-        var response = await HttpClient.GetAsync("/api/v1/interviews?pageNumber=1&pageSize=10");
+        var response = await HttpClient.GetAsync("/api/v1/interviews?pageNumber=1&pageSize=10", ct);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        var result = await response.Content.ReadFromJsonAsync<PaginatedList<InterviewDto>>(jsonOptions);
+        var result = await response.Content.ReadFromJsonAsync<PaginatedList<InterviewDto>>(jsonOptions, ct);
         Assert.NotNull(result);
         Assert.NotEmpty(result.Items);
     }
@@ -115,12 +116,12 @@ public class GetInterviewTests(
             ScheduledAt = DateTimeOffset.UtcNow.AddDays(2)
         };
         context.Interviews.AddRange(interview1, interview2);
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(ct);
 
-        var response = await HttpClient.GetAsync($"/api/v1/interviews?jobApplicationId={app1.Id}&pageNumber=1&pageSize=10");
+        var response = await HttpClient.GetAsync($"/api/v1/interviews?jobApplicationId={app1.Id}&pageNumber=1&pageSize=10", ct);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        var result = await response.Content.ReadFromJsonAsync<PaginatedList<InterviewDto>>(jsonOptions);
+        var result = await response.Content.ReadFromJsonAsync<PaginatedList<InterviewDto>>(jsonOptions, ct);
         Assert.NotNull(result);
         Assert.All(result.Items, i => Assert.Equal(app1.Id, i.JobApplicationId));
     }

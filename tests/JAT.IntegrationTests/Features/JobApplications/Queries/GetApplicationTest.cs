@@ -17,6 +17,8 @@ namespace JAT.IntegrationTests.Features.JobApplications.Queries
     public class GetApplicationTest(
         CustomWebApplicationFactory factory) : IntegrationTestsBase(factory)
     {
+        private readonly CancellationToken ct = TestContext.Current.CancellationToken;
+
         private JsonSerializerOptions JsonOptions = 
             factory.Services.GetRequiredService<IOptions<JsonOptions>>().Value.SerializerOptions;
 
@@ -45,13 +47,13 @@ namespace JAT.IntegrationTests.Features.JobApplications.Queries
             {
                 var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
                 context.JobApplications.Add(application);
-                await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+                await context.SaveChangesAsync(ct);
             }
 
-            var result = await HttpClient.GetAsync($"api/v1/applications/{application.Id}", TestContext.Current.CancellationToken);
+            var result = await HttpClient.GetAsync($"api/v1/applications/{application.Id}", ct);
             Assert.Equal(HttpStatusCode.OK, result.StatusCode);
 
-            var dto = await result.Content.ReadFromJsonAsync<JobApplicationDto>(JsonOptions, TestContext.Current.CancellationToken);
+            var dto = await result.Content.ReadFromJsonAsync<JobApplicationDto>(JsonOptions, ct);
 
             Assert.NotNull(dto);
             Assert.Equal(application.Title, dto.Title);
@@ -74,20 +76,20 @@ namespace JAT.IntegrationTests.Features.JobApplications.Queries
             {
                 var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
                 context.JobApplications.Add(application);
-                await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+                await context.SaveChangesAsync(ct);
             }
 
-            var response = await HttpClient.GetAsync($"api/v1/applications/{application.Id}", TestContext.Current.CancellationToken);
+            var response = await HttpClient.GetAsync($"api/v1/applications/{application.Id}", ct);
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-            var dto = await response.Content.ReadFromJsonAsync<JobApplicationDto>(JsonOptions, TestContext.Current.CancellationToken);
+            var dto = await response.Content.ReadFromJsonAsync<JobApplicationDto>(JsonOptions, ct);
             Assert.Null(dto!.ResumeFile);
         }
 
         [Fact]
         public async Task GetApplication_WhenNotFound_Returns404()
         {
-            var response = await HttpClient.GetAsync($"api/v1/applications/{Guid.NewGuid()}", TestContext.Current.CancellationToken);
+            var response = await HttpClient.GetAsync($"api/v1/applications/{Guid.NewGuid()}", ct);
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         }
     }

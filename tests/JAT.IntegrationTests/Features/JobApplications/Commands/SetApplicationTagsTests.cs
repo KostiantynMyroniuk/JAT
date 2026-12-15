@@ -13,6 +13,8 @@ namespace JAT.IntegrationTests.Features.JobApplications.Commands;
 public class SetApplicationTagsTests(
     CustomWebApplicationFactory factory) : IntegrationTestsBase(factory)
 {
+    private readonly CancellationToken ct = TestContext.Current.CancellationToken;
+
     [Fact]
     public async Task SetApplicationTags_WithValidData_ReturnsNoContent()
     {
@@ -42,7 +44,7 @@ public class SetApplicationTagsTests(
             var arrangeContext = arrangeScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             arrangeContext.Tags.AddRange(oldTag, keptTag, newTag);
             arrangeContext.JobApplications.Add(application);
-            await arrangeContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+            await arrangeContext.SaveChangesAsync(ct);
         }
 
         var request = new SetApplicationTagsRequest([keptTag.Id, newTag.Id]);
@@ -50,7 +52,7 @@ public class SetApplicationTagsTests(
         var result = await HttpClient.PutAsJsonAsync(
             $"/api/v1/applications/{application.Id}/tags",
             request,
-            TestContext.Current.CancellationToken);
+            ct);
 
         Assert.Equal(HttpStatusCode.NoContent, result.StatusCode);
 
@@ -60,7 +62,7 @@ public class SetApplicationTagsTests(
         var applicationWithTags = await context.JobApplications
             .AsNoTracking()
             .Include(a => a.Tags)
-            .SingleAsync(a => a.Id == application.Id, TestContext.Current.CancellationToken);
+            .SingleAsync(a => a.Id == application.Id, ct);
 
         Assert.Equal(
             new[] { keptTag.Id, newTag.Id }.OrderBy(x => x),
@@ -75,7 +77,7 @@ public class SetApplicationTagsTests(
         var response = await HttpClient.PutAsJsonAsync(
             $"/api/v1/applications/{Guid.NewGuid()}/tags",
             request,
-            TestContext.Current.CancellationToken);
+            ct);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }

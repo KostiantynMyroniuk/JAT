@@ -13,6 +13,8 @@ namespace JAT.IntegrationTests.Features.ResumeFiles.Commands;
 public class UploadResumeFileTests(
     CustomWebApplicationFactory factory) : IntegrationTestsBase(factory)
 {
+    private readonly CancellationToken ct = TestContext.Current.CancellationToken;
+
     [Fact]
     public async Task UploadResumeFile_WithValidPdf_PersistsEntityAndUploadsBlob()
     {
@@ -23,17 +25,18 @@ public class UploadResumeFileTests(
 
         var response = await HttpClient.PostAsync(
             $"/api/v1/applications/{application.Id}/resume",
-            content);
+            content,
+            ct);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var resumeFileId = await response.Content.ReadFromJsonAsync<Guid>();
+        var resumeFileId = await response.Content.ReadFromJsonAsync<Guid>(ct);
         Assert.NotEqual(Guid.Empty, resumeFileId);
 
         await using var scope = factory.Services.CreateAsyncScope();
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var savedFile = await context.ResumeFiles
             .AsNoTracking()
-            .SingleAsync(f => f.JobApplicationId == application.Id);
+            .SingleAsync(f => f.JobApplicationId == application.Id, ct);
 
         Assert.Equal(resumeFileId, savedFile.Id);
         Assert.Equal("my-resume.pdf", savedFile.OriginalName);
@@ -50,7 +53,8 @@ public class UploadResumeFileTests(
 
         var response = await HttpClient.PostAsync(
             $"/api/v1/applications/{Guid.NewGuid()}/resume",
-            content);
+            content,
+            ct);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -64,7 +68,8 @@ public class UploadResumeFileTests(
 
         var response = await HttpClient.PostAsync(
             $"/api/v1/applications/{application.Id}/resume",
-            content);
+            content,
+            ct);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }

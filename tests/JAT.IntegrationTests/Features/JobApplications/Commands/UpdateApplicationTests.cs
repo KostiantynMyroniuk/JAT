@@ -15,6 +15,8 @@ namespace JAT.IntegrationTests.Features.JobApplications.Commands
     public class UpdateApplicationTests(
         CustomWebApplicationFactory factory) : IntegrationTestsBase(factory)
     {
+        private readonly CancellationToken ct = TestContext.Current.CancellationToken;
+
         [Fact]
         public async Task UpdateApplication_WithValidData_ReturnsNoContent()
         {
@@ -33,7 +35,7 @@ namespace JAT.IntegrationTests.Features.JobApplications.Commands
             {
                 var context = arrangeScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
                 context.JobApplications.Add(application);
-                await context.SaveChangesAsync();
+                await context.SaveChangesAsync(ct);
             }
 
             var request = new UpdateApplicationRequest(
@@ -45,7 +47,7 @@ namespace JAT.IntegrationTests.Features.JobApplications.Commands
                 SalaryMin: 400,
                 SalaryMax: 900);
 
-            var result = await HttpClient.PutAsJsonAsync($"/api/v1/applications/{application.Id}", request);
+            var result = await HttpClient.PutAsJsonAsync($"/api/v1/applications/{application.Id}", request, ct);
             Assert.Equal(HttpStatusCode.NoContent, result.StatusCode);
 
             using var scope = factory.Services.CreateScope();
@@ -53,7 +55,7 @@ namespace JAT.IntegrationTests.Features.JobApplications.Commands
 
             var updatedApplication = await assertContext.JobApplications
                 .AsNoTracking()
-                .FirstAsync(a => a.Id == application.Id);
+                .FirstAsync(a => a.Id == application.Id, ct);
 
             Assert.Equal(request.Title, updatedApplication.Title);
             Assert.Equal(request.Notes, updatedApplication.Notes);

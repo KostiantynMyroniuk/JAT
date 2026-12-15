@@ -11,6 +11,8 @@ namespace JAT.IntegrationTests.Features.Interviews.Commands;
 public class DeleteInterviewTests(
     CustomWebApplicationFactory factory) : IntegrationTestsBase(factory)
 {
+    private readonly CancellationToken ct = TestContext.Current.CancellationToken;
+
     [Fact]
     public async Task DeleteInterview_WhenExists_ReturnsNoContent()
     {
@@ -32,14 +34,14 @@ public class DeleteInterviewTests(
             Location = "Google Meet"
         };
         context.Interviews.Add(interview);
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(ct);
 
-        var response = await HttpClient.DeleteAsync($"/api/v1/interviews/{interview.Id}");
+        var response = await HttpClient.DeleteAsync($"/api/v1/interviews/{interview.Id}", ct);
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
 
         var deleted = await context.Interviews
             .AsNoTracking()
-            .FirstOrDefaultAsync(i => i.Id == interview.Id);
+            .FirstOrDefaultAsync(i => i.Id == interview.Id, ct);
 
         Assert.Null(deleted);
     }
@@ -47,7 +49,7 @@ public class DeleteInterviewTests(
     [Fact]
     public async Task DeleteInterview_WhenDoesNotExist_ReturnsNotFound()
     {
-        var response = await HttpClient.DeleteAsync($"/api/v1/interviews/{Guid.NewGuid()}");
+        var response = await HttpClient.DeleteAsync($"/api/v1/interviews/{Guid.NewGuid()}", ct);
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 }

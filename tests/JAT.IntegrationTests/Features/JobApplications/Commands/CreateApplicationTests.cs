@@ -12,6 +12,8 @@ namespace JAT.IntegrationTests.Features.JobApplications.Commands;
 public class CreateApplicationTests(
     CustomWebApplicationFactory factory) : IntegrationTestsBase(factory)
 {
+    private readonly CancellationToken ct = TestContext.Current.CancellationToken;
+
     [Fact]
     public async Task CreateApplication_WithValidData_ReturnsCreated()
     {
@@ -24,7 +26,7 @@ public class CreateApplicationTests(
             SalaryMin: 5000,
             SalaryMax: 7000);
 
-        var response = await HttpClient.PostAsJsonAsync("/api/v1/applications", request);
+        var response = await HttpClient.PostAsJsonAsync("/api/v1/applications", request, ct);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
         var location = response.Headers.Location;
@@ -37,7 +39,7 @@ public class CreateApplicationTests(
 
         var createdItem = await context.JobApplications
             .AsNoTracking()
-            .FirstOrDefaultAsync(a => a.Id == id);
+            .FirstOrDefaultAsync(a => a.Id == id, ct);
 
         Assert.NotNull(createdItem);
         Assert.Equal(request.Title, createdItem.Title);
@@ -62,7 +64,7 @@ public class CreateApplicationTests(
             SalaryMin: salaryMin,
             SalaryMax: salaryMax);
 
-        var response = await HttpClient.PostAsJsonAsync("/api/v1/applications", request);
+        var response = await HttpClient.PostAsJsonAsync("/api/v1/applications", request, ct);
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 }

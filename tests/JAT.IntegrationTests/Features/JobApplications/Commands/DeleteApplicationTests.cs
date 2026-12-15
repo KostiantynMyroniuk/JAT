@@ -13,6 +13,8 @@ namespace JAT.IntegrationTests.Features.JobApplications.Commands
     public class DeleteApplicationTests(
         CustomWebApplicationFactory factory) : IntegrationTestsBase(factory)
     {
+        private readonly CancellationToken ct = TestContext.Current.CancellationToken;
+
         [Fact]
         public async Task DeleteApplication_WithValidData_ReturnsNoContent()
         {
@@ -31,14 +33,14 @@ namespace JAT.IntegrationTests.Features.JobApplications.Commands
             };
 
             context.JobApplications.Add(application);
-            await context.SaveChangesAsync();
+            await context.SaveChangesAsync(ct);
 
-            var result = await HttpClient.DeleteAsync($"/api/v1/applications/{application.Id}");
+            var result = await HttpClient.DeleteAsync($"/api/v1/applications/{application.Id}", ct);
             Assert.Equal(HttpStatusCode.NoContent, result.StatusCode);
 
             var deletedApplication = await context.JobApplications
                 .AsNoTracking()
-                .FirstOrDefaultAsync(a => a.Id == application.Id);
+                .FirstOrDefaultAsync(a => a.Id == application.Id, ct);
 
             Assert.Null(deletedApplication);
         }
