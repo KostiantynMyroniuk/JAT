@@ -200,6 +200,33 @@ namespace JAT.API.Infrastructure.Persistence.Migrations
                     b.ToTable("Tags", "jat");
                 });
 
+            modelBuilder.Entity("JAT.API.Domain.Entities.UserProfile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("UserProfiles", "jat");
+                });
+
             modelBuilder.Entity("JAT.API.Infrastructure.Messaging.Outbox.Models.OutboxMessage", b =>
                 {
                     b.Property<Guid>("Id")

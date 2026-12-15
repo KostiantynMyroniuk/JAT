@@ -6,6 +6,7 @@ namespace JAT.API.Infrastructure.Persistence
 {
     public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : DbContext(options)
     {
+        public DbSet<UserProfile> UserProfiles { get; set; }
         public DbSet<JobApplication> JobApplications { get; set; }
         public DbSet<Interview> Interviews { get; set; }
         public DbSet<Tag> Tags { get; set; }
