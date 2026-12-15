@@ -35,6 +35,7 @@
 
   <ItemGroup>
     <Folder Include="Features\Analytics\Dtos\" />
+    <Folder Include="Features\UserProfiles\Commands\" />
     <Folder Include="Infrastructure\Persistence\Migrations\" />
     <Folder Include="Mcp\Prompts\" />
   </ItemGroup>
