@@ -1,9 +1,11 @@
 ﻿using JAT.API.Common.Abstractions;
+using JAT.API.Features.UserProfiles.Commands.EnsureProfileCreated;
 using JAT.API.Infrastructure.Auth.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Identity.Web;
+using System.Security.Claims;
 
 namespace JAT.API.Infrastructure.Auth
 {
@@ -43,6 +45,42 @@ namespace JAT.API.Infrastructure.Auth
                         return;
                     }
                     await original(ctx);
+                };
+
+                var previous = o.Events.OnTokenValidated;
+                o.Events.OnTokenValidated = async ctx =>
+                {
+                    await previous(ctx);
+                    if (ctx.Result is not null)
+                        return;
+
+                    var principal = ctx.Principal!;
+
+                    var name = principal.FindFirstValue("name") ?? principal.FindFirstValue(ClaimTypes.Name);
+                    var email = principal.FindFirstValue("email") ?? principal.FindFirstValue(ClaimTypes.Email);
+
+                    if (!Guid.TryParse(principal.GetObjectId(), out var userId)
+                        || string.IsNullOrWhiteSpace(name)
+                        || string.IsNullOrWhiteSpace(email))
+                    {
+                        ctx.Response.Redirect("/auth/error?reason=MissingClaims");
+                        ctx.HandleResponse();
+                        return;
+                    }
+
+                    var handler = ctx.HttpContext.RequestServices
+                        .GetRequiredService<IHandler<EnsureProfileCreatedCommand, EnsureProfileCreatedResult>>();
+
+                    var result = await handler.HandleAsync(new EnsureProfileCreatedCommand(
+                        userId,
+                        name,
+                        email));
+
+                    if (result != EnsureProfileCreatedResult.Success)
+                    {
+                        ctx.Response.Redirect($"/auth/error?reason={result}");
+                        ctx.HandleResponse();
+                    }
                 };
             });
 
