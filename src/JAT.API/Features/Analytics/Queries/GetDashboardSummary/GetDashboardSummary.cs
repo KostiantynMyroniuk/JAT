@@ -38,6 +38,7 @@ namespace JAT.API.Features.Analytics.Queries.GetDashboardSummary
 
     public class GetDashboardSummaryHandler(
         ApplicationDbContext context,
+        ICurrentUserService user,
         TimeProvider timeProvider) : IHandler<GetDashboardSummaryQuery, Result<GetDashboardSummaryResponse>>
     {
         public async Task<Result<GetDashboardSummaryResponse>> HandleAsync(GetDashboardSummaryQuery request, CancellationToken ct = default)
@@ -92,7 +93,7 @@ namespace JAT.API.Features.Analytics.Queries.GetDashboardSummary
 
             return await context.Interviews
                 .AsNoTracking()
-                .Where(i => i.ScheduledAt >= utcNow)
+                .Where(i => i.ScheduledAt >= utcNow && i.JobApplication.UserId == user.UserId)
                 .OrderBy(i => i.ScheduledAt)
                 .Take(5)
                 .Select(i => new UpcomingInterviewDto(
