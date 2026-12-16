@@ -26,9 +26,23 @@ namespace JAT.API.Domain.Entities
             {
                 Id = Guid.CreateVersion7(),
                 UserId = userId,
-                Username = username,
-                Email = email
+                Username = username.Trim(),
+                Email = email.Trim().ToLowerInvariant()
             };
+        }
+
+        public void Update(
+            string username,
+            string email)
+        {
+            if (string.IsNullOrWhiteSpace(username))
+                throw new DomainException("Username is required");
+
+            if (string.IsNullOrWhiteSpace(email))
+                throw new DomainException("Email is required");
+
+            Username = username.Trim();
+            Email = email.Trim().ToLowerInvariant();
         }
     }
 }

@@ -70,6 +70,7 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyn
         await context.ResumeFiles.ExecuteDeleteAsync();
         await context.Interviews.ExecuteDeleteAsync();
         await context.Tags.ExecuteDeleteAsync();
+        await context.UserProfiles.ExecuteDeleteAsync();
 
         Services.GetRequiredService<FakeEventPublisher>().Clear();
         Services.GetRequiredService<FakeFileStorage>().Clear();
