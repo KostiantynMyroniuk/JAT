@@ -10,6 +10,8 @@ namespace JAT.API.Infrastructure.Persistence.Configurations
         {
             builder.HasIndex(p => p.UserId).IsUnique();
 
+            builder.HasIndex(p => p.Email).IsUnique();
+
             builder.Property(p => p.Username)
                 .IsRequired()
                 .HasMaxLength(100);
