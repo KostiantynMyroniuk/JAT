@@ -13,7 +13,7 @@
 
         public static WebApplication UseMcpServer(this WebApplication app)
         {
-            app.MapMcp("/mcp");
+            app.MapMcp("/mcp").RequireAuthorization();
 
             return app;
         }

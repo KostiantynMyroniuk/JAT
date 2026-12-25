@@ -41,7 +41,8 @@ public sealed class CreateInterviewValidator : AbstractValidator<CreateInterview
 public sealed class CreateInterviewHandler(
     ApplicationDbContext context,
     IValidator<CreateInterviewCommand> validator,
-    IEventPublisher eventPublisher)
+    IEventPublisher eventPublisher,
+    ICurrentUserService user)
     : IHandler<CreateInterviewCommand, Result<Guid>>
 {
     public async Task<Result<Guid>> HandleAsync(
@@ -53,6 +54,12 @@ public sealed class CreateInterviewHandler(
         {
             return Result.Failure<Guid>(validationResult.ToValidationError());
         }
+
+        var profile = await context.UserProfiles
+            .FirstOrDefaultAsync(p => p.UserId == user.UserId);
+
+        if (profile == null)
+            return Result.Failure<Guid>(Error.NotFound($"Profile for user: {user.UserId} not found"));
 
         var application = await context.JobApplications
             .FirstOrDefaultAsync(a => a.Id == command.JobApplicationId, ct);
@@ -74,10 +81,9 @@ public sealed class CreateInterviewHandler(
 
         context.Interviews.Add(interview);
 
-        //do not forget to change an email after profile will be added
-        //outbox publish
+        //outbox publisher
         await eventPublisher.PublishAsync(
-            new InterviewCreatedEvent("example@gmail.com", application.Title, interview.ScheduledAt));
+            new InterviewCreatedEvent(profile.Email, application.Title, interview.ScheduledAt));
 
         await context.SaveChangesAsync(ct);
 
