@@ -56,7 +56,7 @@ public sealed class CreateInterviewHandler(
         }
 
         var profile = await context.UserProfiles
-            .FirstOrDefaultAsync(p => p.UserId == user.UserId);
+            .FirstOrDefaultAsync(p => p.UserId == user.UserId, ct);
 
         if (profile == null)
             return Result.Failure<Guid>(Error.NotFound($"Profile for user: {user.UserId} not found"));
