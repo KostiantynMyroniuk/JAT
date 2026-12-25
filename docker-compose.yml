@@ -45,6 +45,7 @@ services:
       jat.api:
         condition: service_started
     environment:
+      ConnectionStrings__NotificationWorkerDb: "Server=mssql,1433;Database=JatDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
       Azure__ServiceBus__Namespace: ${AZURE_SERVICE_BUS_NAMESPACE}
       Azure__ServiceBus__ConnectionString: ${AZURE_SERVICE_BUS_CONNECTION_STRING}
       Email__Host: ${SMTP_HOST}
