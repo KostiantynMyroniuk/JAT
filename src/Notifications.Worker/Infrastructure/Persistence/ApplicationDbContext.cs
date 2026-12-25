@@ -8,7 +8,6 @@ namespace Notifications.Worker.Infrastructure.Persistence
     {
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            modelBuilder.HasDefaultSchema("jat");
             modelBuilder.AddInboxEntities();
         }
     }
