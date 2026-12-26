@@ -1,8 +1,7 @@
-using JAT.API.Common.Abstractions;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using System.Reflection;
 
-namespace JAT.API.Extensions
+namespace JAT.API.Common.Endpoints
 {
     public static class EndpointExtension
     {

@@ -1,7 +1,6 @@
-using JAT.API.Common.Models;
 using Microsoft.AspNetCore.Mvc;
 
-namespace JAT.API.Extensions
+namespace JAT.API.Common.Results
 {
     public static class ResultExtensions
     {

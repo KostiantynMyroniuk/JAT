@@ -1,4 +1,4 @@
-﻿namespace JAT.API.Common.Models
+﻿namespace JAT.API.Common.Pagination
 {
     public record PaginatedList<T>(IReadOnlyList<T> Items, int PageNumber, int PageSize, int TotalCount)
     {

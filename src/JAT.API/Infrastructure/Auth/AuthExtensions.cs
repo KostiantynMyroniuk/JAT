@@ -1,4 +1,5 @@
 ﻿using JAT.API.Common.Abstractions;
+using JAT.API.Common.Handlers;
 using JAT.API.Features.UserProfiles.Commands.EnsureProfileCreated;
 using JAT.API.Infrastructure.Auth.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;

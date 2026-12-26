@@ -1,2 +1,2 @@
-﻿global using Result = JAT.API.Common.Models.Result;
+﻿global using Result = JAT.API.Common.Results.Result;
 global using CallToolResult = ModelContextProtocol.Protocol.CallToolResult;

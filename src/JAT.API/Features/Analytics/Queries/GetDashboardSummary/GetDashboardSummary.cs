@@ -1,5 +1,6 @@
 ﻿using JAT.API.Common.Abstractions;
-using JAT.API.Common.Models;
+using JAT.API.Common.Handlers;
+using JAT.API.Common.Results;
 using JAT.API.Domain.Enums;
 using JAT.API.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;

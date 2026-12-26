@@ -1,6 +1,6 @@
-﻿using JAT.API.Common.Abstractions;
-using JAT.API.Common.Models;
-using JAT.API.Extensions;
+﻿using JAT.API.Common.Endpoints;
+using JAT.API.Common.Handlers;
+using JAT.API.Common.Results;
 using JAT.API.Features.UserProfiles.Dtos;
 
 namespace JAT.API.Features.UserProfiles.Queries.GetUserProfile

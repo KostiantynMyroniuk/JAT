@@ -1,6 +1,6 @@
 ﻿using Microsoft.Data.SqlClient;
 
-namespace JAT.API.Extensions
+namespace JAT.API.Infrastructure.Persistence
 {
     public static class DbExceptionExtensions
     {

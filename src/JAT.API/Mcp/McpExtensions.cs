@@ -11,7 +11,7 @@
             return services;
         }
 
-        public static WebApplication UseMcpServer(this WebApplication app)
+        public static WebApplication MapMcpServer(this WebApplication app)
         {
             app.MapMcp("/mcp").RequireAuthorization();
 

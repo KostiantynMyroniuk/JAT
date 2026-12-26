@@ -1,7 +1,6 @@
 using FluentValidation.Results;
-using JAT.API.Common.Models;
 
-namespace JAT.API.Extensions;
+namespace JAT.API.Common.Results;
 
 public static class ValidationResultExtensions
 {

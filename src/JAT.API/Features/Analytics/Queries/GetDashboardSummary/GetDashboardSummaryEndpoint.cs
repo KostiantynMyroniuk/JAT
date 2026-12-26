@@ -1,6 +1,6 @@
-﻿using JAT.API.Common.Abstractions;
-using JAT.API.Common.Models;
-using JAT.API.Extensions;
+﻿using JAT.API.Common.Endpoints;
+using JAT.API.Common.Handlers;
+using JAT.API.Common.Results;
 
 namespace JAT.API.Features.Analytics.Queries.GetDashboardSummary
 {

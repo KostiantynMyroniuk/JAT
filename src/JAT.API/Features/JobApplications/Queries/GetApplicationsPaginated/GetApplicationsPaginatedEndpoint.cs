@@ -1,7 +1,8 @@
-using JAT.API.Common.Abstractions;
-using JAT.API.Common.Models;
+using JAT.API.Common.Endpoints;
+using JAT.API.Common.Handlers;
+using JAT.API.Common.Pagination;
+using JAT.API.Common.Results;
 using JAT.API.Domain.Enums;
-using JAT.API.Extensions;
 using JAT.API.Features.JobApplications.Dtos;
 
 namespace JAT.API.Features.JobApplications.Queries.GetApplicationsPaginated;

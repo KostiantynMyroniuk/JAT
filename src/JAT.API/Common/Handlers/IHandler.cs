@@ -1,4 +1,4 @@
-﻿namespace JAT.API.Common.Abstractions
+﻿namespace JAT.API.Common.Handlers
 {
     public interface IHandler<TRequest, TResponse>
     {

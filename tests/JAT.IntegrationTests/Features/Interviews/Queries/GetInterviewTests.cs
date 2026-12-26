@@ -1,4 +1,4 @@
-using JAT.API.Common.Models;
+using JAT.API.Common.Pagination;
 using JAT.API.Domain.Entities;
 using JAT.API.Domain.Enums;
 using JAT.API.Features.Interviews.Dtos;

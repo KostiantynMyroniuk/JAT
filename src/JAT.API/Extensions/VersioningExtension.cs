@@ -1,4 +1,5 @@
 ﻿using Asp.Versioning;
+using JAT.API.Common.Endpoints;
 
 namespace JAT.API.Extensions
 {

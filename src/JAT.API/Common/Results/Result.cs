@@ -1,4 +1,4 @@
-namespace JAT.API.Common.Models
+namespace JAT.API.Common.Results
 {
     public class Result
     {

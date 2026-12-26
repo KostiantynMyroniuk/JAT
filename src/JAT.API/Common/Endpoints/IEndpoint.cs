@@ -1,4 +1,4 @@
-﻿namespace JAT.API.Common.Abstractions
+﻿namespace JAT.API.Common.Endpoints
 {
     public interface IEndpoint
     {

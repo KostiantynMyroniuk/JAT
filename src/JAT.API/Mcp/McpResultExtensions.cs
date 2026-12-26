@@ -1,4 +1,4 @@
-using JAT.API.Common.Models;
+using JAT.API.Common.Results;
 using ModelContextProtocol.Protocol;
 using System.Text.Json;
 using System.Text.Json.Serialization;

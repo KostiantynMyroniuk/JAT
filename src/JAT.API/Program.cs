@@ -1,6 +1,8 @@
 using System.Security.Claims;
 using System.Text.Json.Serialization;
 using FluentValidation;
+using JAT.API.Common.Endpoints;
+using JAT.API.Common.Handlers;
 using JAT.API.ExceptionHandling;
 using JAT.API.Extensions;
 using JAT.API.Features.Auth;
@@ -61,6 +63,6 @@ app.MapVersionedApi();
 
 app.MapAuthApi();
 
-app.UseMcpServer();
+app.MapMcpServer();
 
 app.Run();
