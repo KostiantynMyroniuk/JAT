@@ -4,6 +4,7 @@ using JAT.API.Infrastructure.Messaging.Outbox.Models;
 using JAT.API.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using OpenTelemetry;
 
 namespace JAT.API.Infrastructure.Messaging.Outbox
 {
@@ -42,11 +43,16 @@ namespace JAT.API.Infrastructure.Messaging.Outbox
             using var scope = scopeFactory.CreateAsyncScope();
             var context = scope.ServiceProvider.GetRequiredService<TContext>();
 
-            var outboxMessages = await context.Set<OutboxMessage>()
-                .Where(m => m.ProcessedAt == null)
-                .OrderBy(m => m.OccuredAt)
-                .Take(_opt.BatchSize)
-                .ToListAsync(ct);
+            var outboxMessages = new List<OutboxMessage>();
+
+            using (SuppressInstrumentationScope.Begin())
+            {
+                outboxMessages = await context.Set<OutboxMessage>()
+                    .Where(m => m.ProcessedAt == null)
+                    .OrderBy(m => m.OccuredAt)
+                    .Take(_opt.BatchSize)
+                    .ToListAsync(ct);
+            }
 
             foreach (var message in outboxMessages)
             {

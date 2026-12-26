@@ -29,6 +29,7 @@ services:
       AzureAd__ClientSecret: ${AZURE_AD_CLIENT_SECRET}
       ConnectionStrings__JatDb: "Server=mssql,1433;Database=JatDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
       Database__MigrateOnStart: "true"
+      AzureMonitor__ConnectionString: ${APPLICATIONINSIGHTS_CONNECTION_STRING}
       Azure__ServiceBus__Namespace: ${AZURE_SERVICE_BUS_NAMESPACE}
       Azure__BlobStorage__Endpoint: ${AZURE_BLOB_STORAGE_ENDPOINT}
       Azure__BlobStorage__ContainerName: ${AZURE_BLOB_STORAGE_CONTAINER_NAME}
