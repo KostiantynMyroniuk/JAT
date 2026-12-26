@@ -28,7 +28,7 @@ namespace JAT.API.Infrastructure.Messaging.Outbox
                     {
                         while (await ProcessBatchAsync(stoppingToken) == _opt.BatchSize) { }
                     }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
                     {
                         logger.LogError(ex, "Outbox batch failed");
                     }
@@ -43,30 +43,39 @@ namespace JAT.API.Infrastructure.Messaging.Outbox
             using var scope = scopeFactory.CreateAsyncScope();
             var context = scope.ServiceProvider.GetRequiredService<TContext>();
 
+            var now = DateTime.UtcNow;
             var outboxMessages = new List<OutboxMessage>();
 
             using (SuppressInstrumentationScope.Begin())
             {
                 outboxMessages = await context.Set<OutboxMessage>()
-                    .Where(m => m.ProcessedAt == null)
+                    .Where(m => m.ProcessedAt == null && m.Attempts < 5)
                     .OrderBy(m => m.OccuredAt)
                     .Take(_opt.BatchSize)
                     .ToListAsync(ct);
             }
 
+            var sent = 0;
+
             foreach (var message in outboxMessages)
             {
+                if (ct.IsCancellationRequested)
+                    break;
+
                 try
                 {
                     await messageTransport.SendAsync(
                         new OutboundMessage(
                             message.Id,
                             message.Type,
-                            message.Payload));
+                            message.Payload),
+                        ct);
 
-                    message.ProcessedAt = DateTime.UtcNow;
+                    message.ProcessedAt = now;
+                    message.Error = null;
+                    sent++;
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
+                catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
                 {
                     message.Attempts++;
                     message.Error = ex.Message;
@@ -74,9 +83,9 @@ namespace JAT.API.Infrastructure.Messaging.Outbox
                 }
             }
 
-            await context.SaveChangesAsync(ct);
+            await context.SaveChangesAsync(CancellationToken.None);
 
-            return outboxMessages.Count;
+            return sent;
         }
     }
 }
