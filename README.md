@@ -1,6 +1,6 @@
 # JAT
 
-Job Application Tracker with MCP, Azure Service Bus and Outbox.
+Job Application Tracker with Azure Service Bus and Outbox/Inbox.
 
 ## Tech Stack
 
@@ -10,18 +10,20 @@ Job Application Tracker with MCP, Azure Service Bus and Outbox.
 - Microsoft SQL Server
 - Model Context Protocol SDK
 - Azure Service Bus
+- Azure Blob
+- Microsoft Entra External ID
 - Docker
 
 ## Features
 
+- Auth through Microsoft Entra External ID with Google
 - Track job applications, interviews and salary ranges
 - Store recruiter contact details
-- Manage application tags
+- Manage application tags, files
 - Look for all records statistics
-- MCP tools for AI assistants
 - Swagger UI API documentation
 - Health checks for monitoring
-- Emails on status changes
+- Emails on events
 
 ## Quick Start
 
