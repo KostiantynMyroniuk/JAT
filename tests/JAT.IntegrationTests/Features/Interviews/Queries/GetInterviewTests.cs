@@ -3,6 +3,7 @@ using JAT.API.Domain.Entities;
 using JAT.API.Domain.Enums;
 using JAT.API.Features.Interviews.Dtos;
 using JAT.API.Infrastructure.Persistence;
+using JAT.IntegrationTests.Auth;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -23,11 +24,13 @@ public class GetInterviewTests(
     [Fact]
     public async Task GetInterview_WhenExists_ReturnsOkWithData()
     {
+        var userId = TestAuthHandler.DefaultUserId;
         using var scope = factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
         var application = new JobApplication
         {
+            UserId = userId,
             Title = "Senior C# Developer",
             Status = JobApplicationStatus.Applied
         };
@@ -65,11 +68,13 @@ public class GetInterviewTests(
     [Fact]
     public async Task GetInterviewsPaginated_ReturnsPaginatedList()
     {
+        var userId = TestAuthHandler.DefaultUserId;
         using var scope = factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
         var application = new JobApplication
         {
+            UserId = userId,
             Title = "Fullstack Engineer",
             Status = JobApplicationStatus.Applied
         };

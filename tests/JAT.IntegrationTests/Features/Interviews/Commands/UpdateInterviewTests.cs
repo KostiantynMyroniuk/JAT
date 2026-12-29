@@ -4,6 +4,7 @@ using JAT.API.Domain.Entities;
 using JAT.API.Domain.Enums;
 using JAT.API.Features.Interviews.Commands.UpdateInterview;
 using JAT.API.Infrastructure.Persistence;
+using JAT.IntegrationTests.Auth;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -18,11 +19,14 @@ public class UpdateInterviewTests(
     [Fact]
     public async Task UpdateInterview_WithValidData_ReturnsNoContent()
     {
+        var userId = TestAuthHandler.DefaultUserId;
+
         using var scope = factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
         var application = new JobApplication
         {
+            UserId = userId,
             Title = "Staff Engineer",
             Status = JobApplicationStatus.Applied
         };
@@ -50,6 +54,7 @@ public class UpdateInterviewTests(
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
 
         var updated = await context.Interviews
+            .IgnoreQueryFilters()
             .AsNoTracking()
             .FirstOrDefaultAsync(i => i.Id == interview.Id, ct);
 

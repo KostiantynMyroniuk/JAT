@@ -1,9 +1,10 @@
-using System.Net;
 using JAT.API.Domain.Entities;
 using JAT.API.Domain.Enums;
 using JAT.API.Infrastructure.Persistence;
+using JAT.IntegrationTests.Auth;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using System.Net;
 using Xunit;
 
 namespace JAT.IntegrationTests.Features.Interviews.Commands;
@@ -16,11 +17,14 @@ public class DeleteInterviewTests(
     [Fact]
     public async Task DeleteInterview_WhenExists_ReturnsNoContent()
     {
+        var userId = TestAuthHandler.DefaultUserId;
+
         using var scope = factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
         var application = new JobApplication
         {
+            UserId = userId,
             Title = "DevOps Specialist",
             Status = JobApplicationStatus.Applied
         };
@@ -40,6 +44,7 @@ public class DeleteInterviewTests(
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
 
         var deleted = await context.Interviews
+            .IgnoreQueryFilters()
             .AsNoTracking()
             .FirstOrDefaultAsync(i => i.Id == interview.Id, ct);
 

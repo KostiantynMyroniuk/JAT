@@ -27,6 +27,9 @@ namespace JAT.API.Infrastructure.Persistence
             modelBuilder.Entity<JobApplication>().HasQueryFilter(a => a.UserId == CurrentUserId);
             modelBuilder.Entity<Tag>().HasQueryFilter(a => a.UserId == CurrentUserId);
             modelBuilder.Entity<ResumeFile>().HasQueryFilter(a => a.UserId == CurrentUserId);
+
+            modelBuilder.Entity<Interview>().HasQueryFilter(i => i.JobApplication.UserId == CurrentUserId);
+            modelBuilder.Entity<Contact>().HasQueryFilter(i => i.JobApplication.UserId == CurrentUserId);
         }
     }
 }
