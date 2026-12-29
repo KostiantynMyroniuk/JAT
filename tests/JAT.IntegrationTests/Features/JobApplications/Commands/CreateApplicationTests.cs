@@ -38,6 +38,7 @@ public class CreateApplicationTests(
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
         var createdItem = await context.JobApplications
+            .IgnoreQueryFilters()
             .AsNoTracking()
             .FirstOrDefaultAsync(a => a.Id == id, ct);
 

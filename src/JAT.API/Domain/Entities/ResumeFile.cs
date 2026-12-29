@@ -33,6 +33,7 @@ namespace JAT.API.Domain.Entities
             return new()
             {
                 Id = Guid.CreateVersion7(),
+                UserId = userId,
                 JobApplicationId = jobApplicationId,
                 OriginalName = normalizedOriginalName,
                 StorageName = normalizedStorageName,

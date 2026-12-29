@@ -2,7 +2,9 @@
 using JAT.API.Domain.Enums;
 using JAT.API.Features.JobApplications.Dtos;
 using JAT.API.Infrastructure.Persistence;
+using JAT.IntegrationTests.Auth;
 using Microsoft.AspNetCore.Http.Json;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using System;
@@ -25,7 +27,7 @@ namespace JAT.IntegrationTests.Features.JobApplications.Queries
         [Fact]
         public async Task GetApplication_WhenExists_ReturnsValidDto()
         {
-            var userId = Guid.NewGuid();
+            var userId = TestAuthHandler.DefaultUserId;
 
             var application = new JobApplication
             {
@@ -70,7 +72,8 @@ namespace JAT.IntegrationTests.Features.JobApplications.Queries
         [Fact]
         public async Task GetApplication_WithoutResume_ReturnsNullResume()
         {
-            var application = new JobApplication { Title = "No CV Test", Status = JobApplicationStatus.Applied };
+            var userId = TestAuthHandler.DefaultUserId;
+            var application = new JobApplication { UserId = userId, Title = "No CV Test", Status = JobApplicationStatus.Applied };
 
             await using (var scope = Factory.Services.CreateAsyncScope())
             {

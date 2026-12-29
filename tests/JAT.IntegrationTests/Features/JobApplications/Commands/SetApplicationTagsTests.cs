@@ -4,6 +4,7 @@ using JAT.API.Domain.Entities;
 using JAT.API.Domain.Enums;
 using JAT.API.Features.JobApplications.Commands.SetApplicationTags;
 using JAT.API.Infrastructure.Persistence;
+using JAT.IntegrationTests.Auth;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -18,7 +19,7 @@ public class SetApplicationTagsTests(
     [Fact]
     public async Task SetApplicationTags_WithValidData_ReturnsNoContent()
     {
-        var userId = Guid.NewGuid();
+        var userId = TestAuthHandler.DefaultUserId;
 
         var suffix = Guid.NewGuid().ToString("N")[..8];
         var oldTag = Tag.Create(userId, $"Old-{suffix}");
@@ -60,6 +61,7 @@ public class SetApplicationTagsTests(
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
         var applicationWithTags = await context.JobApplications
+            .IgnoreQueryFilters()
             .AsNoTracking()
             .Include(a => a.Tags)
             .SingleAsync(a => a.Id == application.Id, ct);

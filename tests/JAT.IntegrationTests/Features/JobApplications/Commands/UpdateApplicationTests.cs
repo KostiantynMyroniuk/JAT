@@ -2,6 +2,7 @@
 using JAT.API.Domain.Enums;
 using JAT.API.Features.JobApplications.Commands.UpdateApplication;
 using JAT.API.Infrastructure.Persistence;
+using JAT.IntegrationTests.Auth;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -22,6 +23,7 @@ namespace JAT.IntegrationTests.Features.JobApplications.Commands
         {
             var application = new JobApplication()
             {
+                UserId = TestAuthHandler.DefaultUserId,
                 Title = "ExampleTitle",
                 Notes = "ExampleNotes",
                 Status = JobApplicationStatus.Applied,
@@ -54,6 +56,7 @@ namespace JAT.IntegrationTests.Features.JobApplications.Commands
             var assertContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
             var updatedApplication = await assertContext.JobApplications
+                .IgnoreQueryFilters()
                 .AsNoTracking()
                 .FirstAsync(a => a.Id == application.Id, ct);
 

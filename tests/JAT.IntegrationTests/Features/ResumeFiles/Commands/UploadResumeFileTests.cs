@@ -5,6 +5,7 @@ using System.Text;
 using JAT.API.Domain.Entities;
 using JAT.API.Domain.Enums;
 using JAT.API.Infrastructure.Persistence;
+using JAT.IntegrationTests.Auth;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -35,6 +36,7 @@ public class UploadResumeFileTests(
         await using var scope = factory.Services.CreateAsyncScope();
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var savedFile = await context.ResumeFiles
+            .IgnoreQueryFilters()
             .AsNoTracking()
             .SingleAsync(f => f.JobApplicationId == application.Id, ct);
 
@@ -78,6 +80,7 @@ public class UploadResumeFileTests(
     {
         var application = new JobApplication
         {
+            UserId = TestAuthHandler.DefaultUserId,
             Title = "Senior .NET Developer",
             Status = JobApplicationStatus.Applied
         };

@@ -1,6 +1,7 @@
 ﻿using JAT.API.Domain.Entities;
 using JAT.API.Domain.Enums;
 using JAT.API.Infrastructure.Persistence;
+using JAT.IntegrationTests.Auth;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -18,11 +19,12 @@ namespace JAT.IntegrationTests.Features.JobApplications.Commands
         [Fact]
         public async Task DeleteApplication_WithValidData_ReturnsNoContent()
         {
-            var scope = factory.Services.CreateScope();
+            using var scope = factory.Services.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
             var application = new JobApplication()
             {
+                UserId = TestAuthHandler.DefaultUserId,
                 Title = "ExampleTitle",
                 Notes = "ExampleNotes",
                 Status = JobApplicationStatus.Applied,
@@ -39,6 +41,7 @@ namespace JAT.IntegrationTests.Features.JobApplications.Commands
             Assert.Equal(HttpStatusCode.NoContent, result.StatusCode);
 
             var deletedApplication = await context.JobApplications
+                .IgnoreQueryFilters()
                 .AsNoTracking()
                 .FirstOrDefaultAsync(a => a.Id == application.Id, ct);
 

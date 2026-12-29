@@ -4,6 +4,7 @@ using JAT.API.Domain.Entities;
 using JAT.API.Domain.Enums;
 using JAT.API.Features.Interviews.Commands.CreateInterview;
 using JAT.API.Infrastructure.Persistence;
+using JAT.IntegrationTests.Auth;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -18,16 +19,25 @@ public class CreateInterviewTests(
     [Fact]
     public async Task CreateInterview_WithValidData_ReturnsCreated()
     {
+        var userId = TestAuthHandler.DefaultUserId;
+
         var application = new JobApplication
         {
+            UserId = userId,
             Title = "Backend Engineer",
             Status = JobApplicationStatus.Applied
         };
+
+        var profile = UserProfile.Create(
+            TestAuthHandler.DefaultUserId,
+            "DefaultUser",
+            "defaultuser@gmail.com");
 
         await using (var arrangeScope = Factory.Services.CreateAsyncScope())
         {
             var context = arrangeScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             context.JobApplications.Add(application);
+            context.UserProfiles.Add(profile);
             await context.SaveChangesAsync(ct);
         }
 
@@ -49,6 +59,7 @@ public class CreateInterviewTests(
         await using var assertScope = Factory.Services.CreateAsyncScope();
         var assertContext = assertScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var created = await assertContext.Interviews
+            .IgnoreQueryFilters()
             .AsNoTracking()
             .FirstOrDefaultAsync(i => i.Id == id, ct);
 

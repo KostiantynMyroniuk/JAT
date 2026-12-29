@@ -1,4 +1,5 @@
 using JAT.API.Common.Abstractions;
+using JAT.API.Domain.Entities;
 using JAT.API.Infrastructure.Persistence;
 using JAT.IntegrationTests.Auth;
 using JAT.IntegrationTests.Fakes;
@@ -10,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Testcontainers.MsSql;
+using static Microsoft.ApplicationInsights.MetricDimensionNames.TelemetryContext;
 
 namespace JAT.IntegrationTests;
 
@@ -25,6 +27,7 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyn
         builder.UseSetting("Azure:BlobStorage:ConnectionString", "UseDevelopmentStorage=true");
         builder.UseSetting("Azure:BlobStorage:ContainerName", "resumes");
         builder.UseSetting("Azure:ServiceBus:ConnectionString", "Endpoint=sb://localhost/;SharedAccessKeyName=test;SharedAccessKey=dGVzdA==");
+        builder.UseSetting("AzureMonitor:ConnectionString", "InstrumentationKey=00000000-0000-0000-0000-000000000000");
 
         builder.UseSetting("AzureAd:Instance", "https://login.microsoftonline.com/");
         builder.UseSetting("AzureAd:TenantId", "00000000-0000-0000-0000-000000000000");
@@ -65,12 +68,12 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyn
         using var scope = Services.CreateAsyncScope();
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-        await context.JobApplications.ExecuteDeleteAsync();
-        await context.Contacts.ExecuteDeleteAsync();
-        await context.ResumeFiles.ExecuteDeleteAsync();
-        await context.Interviews.ExecuteDeleteAsync();
-        await context.Tags.ExecuteDeleteAsync();
-        await context.UserProfiles.ExecuteDeleteAsync();
+        await context.JobApplications.IgnoreQueryFilters().ExecuteDeleteAsync();
+        await context.Contacts.IgnoreQueryFilters().ExecuteDeleteAsync();
+        await context.ResumeFiles.IgnoreQueryFilters().ExecuteDeleteAsync();
+        await context.Interviews.IgnoreQueryFilters().ExecuteDeleteAsync();
+        await context.Tags.IgnoreQueryFilters().ExecuteDeleteAsync();
+        await context.UserProfiles.IgnoreQueryFilters().ExecuteDeleteAsync();
 
         Services.GetRequiredService<FakeEventPublisher>().Clear();
         Services.GetRequiredService<FakeFileStorage>().Clear();

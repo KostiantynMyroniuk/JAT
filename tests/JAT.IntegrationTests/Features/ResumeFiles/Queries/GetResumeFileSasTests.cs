@@ -4,6 +4,7 @@ using JAT.API.Domain.Entities;
 using JAT.API.Domain.Enums;
 using JAT.API.Features.ResumeFiles.Dtos;
 using JAT.API.Infrastructure.Persistence;
+using JAT.IntegrationTests.Auth;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace JAT.IntegrationTests.Features.ResumeFiles.Queries;
@@ -16,7 +17,7 @@ public class GetResumeFileSasTests(
     [Fact]
     public async Task GetResumeFileSas_WhenResumeExists_ReturnsMetadataAndSasUrl()
     {
-        var userId = Guid.NewGuid();
+        var userId = TestAuthHandler.DefaultUserId;
 
         var application = new JobApplication
         {
