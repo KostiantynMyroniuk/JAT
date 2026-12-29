@@ -22,7 +22,7 @@ jobs:
                     - project: JAT.API
                       image: jat-api
                     - project: Notifications.Worker
-                      image: notifications.worker
+                      image: notifications-worker
 
         steps:
             - name: Checkout
