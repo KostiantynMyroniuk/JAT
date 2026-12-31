@@ -22,9 +22,9 @@ namespace JAT.API.Infrastructure.Messaging
             services.AddSingleton<IEventDestinationResolver, EventDestinationResolver>();
             services.AddSingleton<IMessageTransport, ServiceBusMessageTransport>();
 
-            configure(new MessagingBuilder(services));
-
             services.AddSingleton<IEventPublisher, DirectEventPublisher>();
+
+            configure(new MessagingBuilder(services));
 
             return services;
         }
